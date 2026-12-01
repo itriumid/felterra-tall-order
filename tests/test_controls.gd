@@ -155,3 +155,22 @@ func test_controls_settings_step_within_their_choices() -> void:
 		seen.append(settings.get_value("controls", "prompts"))
 		settings.step("controls", "prompts", 1)
 	check(seen == Settings.PROMPT_STYLES, "the prompt styles didn't come round in order: %s" % [seen])
+
+
+func test_a_key_with_its_default_taken_too_still_gets_one() -> void:
+	_fresh()
+	InputActions.take_from({"dodge": KEY_R, "reroll": KEY_R}, {})
+	check(InputActions.keys.reroll != KEY_NONE and InputActions.keys.reroll != KEY_R, "reroll was left with no key, or kept dodge's")
+	var keys: Array = InputActions.keys.values()
+	for keycode: int in keys:
+		check(keys.count(keycode) == 1, "two actions share key %d" % keycode)
+	InputActions.register()
+	check(not _keys("reroll").is_empty(), "reroll answers to no key")
+	_fresh()
+
+
+func test_the_south_button_counts_as_taken() -> void:
+	_fresh()
+	InputActions.take_from({}, {"pick_1": JOY_BUTTON_A})
+	check(InputActions.buttons.dodge == JOY_BUTTON_A and InputActions.buttons.pick_1 != JOY_BUTTON_A, "dodge and the first card both kept the south button")
+	_fresh()

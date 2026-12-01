@@ -152,8 +152,8 @@ static func take_from(saved_keys: Dictionary, saved_buttons: Dictionary, stick_d
 	dead_zone = clampf(stick_dead_zone, 0.05, 0.9)
 
 
-## Two actions on one binding: the later goes back to how it came, or if that's taken too, to none
-## (a button) or its first free default (a key never goes without).
+## Two actions on one binding: the later goes back to how it came. If that's taken too, a button
+## goes to none, and a key to the first letter or digit nothing has: a key never goes without.
 static func _untangle(bound: Dictionary, pad: bool) -> void:
 	var seen := {}
 	for entry: Array in REBINDABLE:
@@ -163,11 +163,23 @@ static func _untangle(bound: Dictionary, pad: bool) -> void:
 			continue
 		if seen.has(value):
 			var default: int = GAMEPAD_BUTTONS.get(action, -1) if pad else BINDINGS[action][0]
-			bound[action] = default if not seen.has(default) else -1
-			if not pad and bound[action] == -1:
-				bound[action] = KEY_NONE
-		if bound[action] >= 0 and bound[action] != KEY_NONE:
+			if not seen.has(default) and (pad or not default in bound.values()):
+				bound[action] = default
+			elif pad:
+				bound[action] = -1
+			else:
+				bound[action] = _free_key(bound)
+		# The south button is 0, the same as KEY_NONE: only a key goes without by being 0.
+		if pad or bound[action] != KEY_NONE:
 			seen[bound[action]] = true
+
+
+## The first letter or digit no action has.
+static func _free_key(bound: Dictionary) -> int:
+	for keycode in range(KEY_A, KEY_Z + 1) + range(KEY_0, KEY_9 + 1):
+		if not keycode in bound.values() and not keycode in FIXED_KEYS:
+			return keycode
+	return KEY_NONE
 
 
 ## Binds an action to a key: whatever had that key takes this one's old key instead, so nothing
