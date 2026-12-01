@@ -2218,7 +2218,7 @@ func _just_hit(position: Vector2) -> bool:
 func _bleed(delta: float) -> void:
 	_feel_hits(delta)
 	for event in _pending:
-		if event.by in ["lunge", "rev", "cut", "leap", "poison", "fire", "trampled", "crouch", "pounce", "swipe", "roar", "roof_alight", "stolen", "escaped", "bucket"]:
+		if event.by in ["lunge", "rev", "cut", "leap", "poison", "fire", "trampled", "crouch", "pounce", "swipe", "roar", "roof_alight", "stolen", "escaped", "bucket", "counting", "chairman_down"]:
 			continue
 		if event.by in ["smoke", "doused"] or Creature.KINDS.has(event.get("kind", "")) and Creature.KINDS[event.kind].get("spirit", false) and event.by != "bite":
 			# A spirit hit throws embers and ash, never blood; gone, it goes out in a puff. Smoke
