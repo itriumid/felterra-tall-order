@@ -1335,7 +1335,7 @@ func _draw_controls() -> void:
 	var note := control_note
 	if not listening.is_empty():
 		var waiting_on: String = control_rows[control_choice].name
-		note = ("Press a key for %s. %s leaves it as it was." if control_column == 0 else "Press a button for %s. Start leaves it as it was.") % [waiting_on.to_lower(), "Esc"]
+		note = ("Press a key for %s. Esc leaves it as it was." if control_column == 0 else "Press a button for %s. Start leaves it as it was.") % waiting_on.to_lower()
 	if not note.is_empty():
 		PixelFont.draw(self, Vector2(floorf(box.position.x + (box.size.x - PixelFont.width(note)) / 2.0), box.end.y - 15), note, Palette.BRASS_LIGHT)
 	var keys: Array[String] = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_horizontal"), "keyboard or gamepad", InputActions.prompt("menu_choose"), "change", InputActions.prompt("menu_back"), "back"]
