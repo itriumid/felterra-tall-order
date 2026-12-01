@@ -22,11 +22,11 @@ const STEPS := [
 	["drop_salvage", ""],
 	["pause", "pause"], ["menu_choose", ""],
 	# The damage table, from the pause menu, and back to it.
-	["pause", "pause"], ["move_down", "pause"], ["menu_choose", "damage"], ["pause", "pause"], ["pause", ""],
-	["pause", "pause"], ["move_down", "pause"], ["move_down", "pause"], ["menu_choose", "settings"], ["move_down", "settings"],
-	["move_right", "settings"],
+	["pause", "pause"], ["menu_down", "pause"], ["menu_choose", "damage"], ["pause", "pause"], ["pause", ""],
+	["pause", "pause"], ["menu_down", "pause"], ["menu_down", "pause"], ["menu_choose", "settings"], ["menu_down", "settings"],
+	["menu_right", "settings"],
 	# Fewer of the fallen left lying, there and then in the run.
-	["move_down", "settings"], ["move_down", "settings"], ["move_left", "settings", {"arena.most_fallen": 100}],
+	["menu_down", "settings"], ["menu_down", "settings"], ["menu_left", "settings", {"arena.most_fallen": 100}],
 	["pause", "pause"], ["pause", ""],
 	# Down, and home to the village (the summary offers nowhere else to go); the walk home skipped.
 	["down", "summary"], ["menu_choose", "", {"_place": "arriving"}], ["pause", "", {"_place": "village"}],
@@ -47,30 +47,30 @@ const STEPS := [
 	# the watchtower, the market and the healer's hut come back, and the rescued build their huts.
 	["catch_up", "", {"village.restored": ["home", "smithy", "longhouse", "hut_0", "hut_1", "hut_2", "hut_3", "hut_4", "watchtower", "market", "healer"]}],
 	# The smithy: forge the first piece of gear, the vest.
-	["to_smithy", ""], ["menu_choose", "forge"], ["move_right", "forge"],
+	["to_smithy", ""], ["menu_choose", "forge"], ["menu_right", "forge"],
 	["menu_choose", "forge", {"village.forged": ["gear:vest"]}], ["pause", ""],
 	# His pack at home: the vest worn from the start, then not left home but back in the pack, with
 	# too little gear packed to leave any home; then a weapon left home, since Uncle Anvil's hammer
 	# makes seven.
 	# Home first tells what it's for, the first time; then it's his pack.
-	["to_house", ""], ["menu_choose", "news"], ["menu_choose", ""], ["menu_choose", "pack"], ["move_right", "pack"],
+	["to_house", ""], ["menu_choose", "news"], ["menu_choose", ""], ["menu_choose", "pack"], ["menu_right", "pack"],
 	["menu_choose", "pack", {"village.starting_piece": "gear:vest"}],
 	["menu_choose", "pack", {"village.left_home": [], "village.starting_piece": ""}],
-	["move_left", "pack"], ["move_down", "pack"], ["move_down", "pack"], ["menu_choose", "pack", {"village.left_home": ["weapon:handgun"]}],
+	["menu_left", "pack"], ["menu_down", "pack"], ["menu_down", "pack"], ["menu_choose", "pack", {"village.left_home": ["weapon:handgun"]}],
 	# The nunchaku is in the pack like anything else now, but with only six weapons left packed, it
 	# can't be left home too.
-	["move_up", "pack"], ["move_up", "pack"], ["menu_choose", "pack", {"village.left_home": ["weapon:handgun"]}], ["pause", ""],
+	["menu_up", "pack"], ["menu_up", "pack"], ["menu_choose", "pack", {"village.left_home": ["weapon:handgun"]}], ["pause", ""],
 	# The weaver's hut: buy a gray coat, and wear it.
-	["to_weaver", ""], ["menu_choose", "looks"], ["move_down", "looks"], ["move_down", "looks"], ["menu_choose", "looks", {"village.coat": "gray"}], ["pause", ""],
+	["to_weaver", ""], ["menu_choose", "looks"], ["menu_down", "looks"], ["menu_down", "looks"], ["menu_choose", "looks", {"village.coat": "gray"}], ["pause", ""],
 	# The market: salvage traded for cloth. The healer's hut: a tonic brewed for the next run.
 	["to_market", ""], ["menu_choose", "market"], ["menu_choose", "market", {"village.cloth": 45}], ["pause", ""],
 	["to_healer", ""], ["menu_choose", "healer"], ["menu_choose", "healer", {"village.tonic_ready": true}], ["pause", ""],
 	# The book of stories at the longhouse.
-	["to_longhouse", ""], ["menu_choose", "book"], ["move_down", "book"], ["pause", ""],
+	["to_longhouse", ""], ["menu_choose", "book"], ["menu_down", "book"], ["pause", ""],
 	# The map board: it opens on the next area, the airstrip; up and back down to it, then on to
 	# Endless.
-	["to_board", ""], ["menu_choose", "news"], ["menu_choose", ""], ["menu_choose", "board", {"village.next_run": "airstrip"}], ["move_up", "board"], ["move_right", "board"],
-	["move_down", "board"], ["menu_choose", "board", {"village.next_run": "endless"}],
+	["to_board", ""], ["menu_choose", "news"], ["menu_choose", ""], ["menu_choose", "board", {"village.next_run": "airstrip"}], ["menu_up", "board"], ["menu_right", "board"],
+	["menu_down", "board"], ["menu_choose", "board", {"village.next_run": "endless"}],
 	["pause", ""], ["to_home", ""],
 	# Out to Endless, back down the forest path this time, then giving the run up: back to the
 	# village from the pause menu, the way he went.
@@ -84,35 +84,49 @@ const STEPS := [
 	["down", "", {"cat.downed": true, "arena.lives": 9}],
 	# Another gamepad drops in to the run under way, the same way.
 	["join_pad_8", "", {"arena.cats.size": 2}], ["dodge:2", "", {"arena.cats.size": 3}],
-	["pause", "pause"], ["move_down", "pause"], ["move_down", "pause"], ["move_down", "pause"], ["move_down", "pause"],
+	["pause", "pause"], ["menu_down", "pause"], ["menu_down", "pause"], ["menu_down", "pause"], ["menu_down", "pause"],
 	# Home, with the lessons of the two areas freed meanwhile told on the way in; what's new waits.
 	["menu_choose", "", {"_place": "arriving", "village_map.walking_to": VillageMap.RETURN_WEST}], ["pause", "", {"_place": "village"}],
 	# Peace with the forest, and the cub given: at the shrine, a rank for offerings, then smoke woken.
 	["grant_gift", "", {"village.cub_rank": 1}], ["to_shrine", ""], ["menu_choose", "shrine"],
-	["move_down", "shrine"], ["menu_choose", "shrine", {"village.cub_rank": 2}],
-	["move_down", "shrine"], ["move_down", "shrine"], ["menu_choose", "shrine", {"village.cub_element": "smoke", "village.offerings": 62}], ["pause", ""],
+	["menu_down", "shrine"], ["menu_choose", "shrine", {"village.cub_rank": 2}],
+	["menu_down", "shrine"], ["menu_down", "shrine"], ["menu_choose", "shrine", {"village.cub_element": "smoke", "village.offerings": 62}], ["pause", ""],
 	# From the village's pause menu: the run history, then back to the title.
-	["pause", "village_pause"], ["move_down", "village_pause"], ["move_down", "village_pause"],
-	["menu_choose", "history"], ["move_down", "history"], ["pause", "village_pause"], ["move_down", "village_pause"],
+	["pause", "village_pause"], ["menu_down", "village_pause"], ["menu_down", "village_pause"],
+	["menu_choose", "history"], ["menu_down", "history"], ["pause", "village_pause"], ["menu_down", "village_pause"],
 	["menu_choose", "title", {"_place": "title"}],
 	# Playing together online: its page, joining a host by address, and back out of both.
-	["move_down", "title"], ["menu_choose", "together"], ["move_down", "together"], ["menu_choose", "join"],
-	["pause", "title"], ["move_down", "title"], ["menu_choose", "together"], ["pause", "title"],
+	["menu_down", "title"], ["menu_choose", "together"], ["menu_down", "together"], ["menu_choose", "join"],
+	["pause", "title"], ["menu_down", "title"], ["menu_choose", "together"], ["pause", "title"],
 	# The run history from the title, and back.
-	["move_down", "title"], ["move_down", "title"], ["move_down", "title"], ["menu_choose", "history"], ["menu_choose", "title"],
-	["move_up", "title"], ["menu_choose", "settings"],
+	["menu_down", "title"], ["menu_down", "title"], ["menu_down", "title"], ["menu_choose", "history"], ["menu_choose", "title"],
+	["menu_up", "title"], ["menu_choose", "settings"],
 	# Up from the top wraps to Back, then up again to Reset all progress: asked, then done.
-	["move_up", "settings"], ["move_up", "settings"], ["menu_choose", "settings", {"_reset_state": "asking"}],
+	["menu_up", "settings"], ["menu_up", "settings"], ["menu_choose", "settings", {"_reset_state": "asking"}],
 	["menu_choose", "settings", {"_reset_state": "done"}],
 	# Up to the run log's folder (shown only with a screen to show it on); the privacy page, read and
 	# left back to the settings; Discord, off and on again; and the run log, on and off again.
-	["move_up", "settings", {"_reset_state": ""}], ["menu_choose", "settings"],
-	["move_up", "settings"], ["menu_choose", "privacy"], ["move_down", "privacy", {"_shop_choice": 1}], ["pause", "settings"],
-	["move_up", "settings"], ["move_left", "settings", {"settings.values.online.discord": false}],
-	["move_right", "settings", {"settings.values.online.discord": true}],
-	["move_up", "settings"], ["move_up", "settings"], ["move_right", "settings", {"settings.values.gameplay.run_log": true}],
-	["move_left", "settings", {"settings.values.gameplay.run_log": false}],
+	["menu_up", "settings", {"_reset_state": ""}], ["menu_choose", "settings"],
+	["menu_up", "settings"], ["menu_choose", "privacy"], ["menu_down", "privacy", {"_shop_choice": 1}], ["pause", "settings"],
+	["menu_up", "settings"], ["menu_left", "settings", {"settings.values.online.discord": false}],
+	["menu_right", "settings", {"settings.values.online.discord": true}],
+	["menu_up", "settings"], ["menu_up", "settings"], ["menu_right", "settings", {"settings.values.gameplay.run_log": true}],
+	["menu_left", "settings", {"settings.values.gameplay.run_log": false}],
+	# The keys and buttons, from the settings: Enter is the menus' own and can't be taken, so it
+	# waits on; walking up goes to K; then all put back as they came, and back to the settings.
+	["keyboard_in_hand", "settings"], ["to_rebind", "settings"], ["menu_choose", "controls", {"_control_choice": 0, "_control_column": 0}],
+	["menu_choose", "controls", {"_listening": "move_up"}],
+	["press_enter", "controls", {"_listening": "move_up"}],
+	["press_k", "controls", {"_listening": "", "settings.values.bindings.keys.move_up": KEY_K}],
+	["menu_up", "controls"], ["menu_up", "controls"], ["menu_choose", "controls", {"settings.values.bindings.keys.move_up": KEY_W}],
+	["menu_back", "settings"],
 	["pause", "title"],
+	# On a gamepad, the join page's letters: A types the one chosen, the D-pad moves along, Back
+	# takes one back; the east button leaves.
+	["pad_in_hand", "title"], ["menu_up", "title"], ["menu_choose", "together"], ["menu_down", "together"], ["menu_choose", "join"],
+	["menu_choose", "join", {"_address": "A"}], ["menu_right", "join"], ["menu_choose", "join", {"_address": "AB"}],
+	["menu_up", "join"], ["menu_right", "join"], ["menu_right", "join"], ["menu_right", "join"],
+	["menu_choose", "join", {"_address": "A"}], ["menu_back", "title"], ["keyboard_in_hand", "title"],
 ]
 
 ## Hears every error the engine reports while the menus are played, script errors among them: an
@@ -172,6 +186,14 @@ func _process(_delta: float) -> bool:
 				_main.village_map.show_restored(building)
 			_main.village.give_cub()
 			_main.village.offerings = 100
+		elif action == "to_rebind":
+			_main._setting_choice = _main.SETTING_ROWS.map(func(row: Array) -> String: return row[1]).find("rebind")
+		elif action in ["press_enter", "press_k"]:
+			_main._input(_key(KEY_ENTER if action == "press_enter" else KEY_K))
+		elif action == "pad_in_hand":
+			InputActions.last_used = "gamepad"
+		elif action == "keyboard_in_hand":
+			InputActions.last_used = "keyboard"
 		elif action == "join_pad":
 			_main._input(_pad_a(true))
 		elif action == "join_pad_8":
@@ -220,6 +242,14 @@ func _process(_delta: float) -> bool:
 					_failures.append("step %d (%s): %s is '%s', wanted '%s'" % [_step + 1, action, property, found, expected[property]])
 		_step += 1
 	return false
+
+
+## A key going down, as the keyboard sends it.
+func _key(physical: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = physical
+	event.pressed = true
+	return event
 
 
 ## The A button on a gamepad he isn't using, going down or coming up.

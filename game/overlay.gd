@@ -79,6 +79,16 @@ var menu_choice := 0
 ## The settings page's rows while it's open (empty when it isn't), and which is chosen.
 var setting_rows: Array[Dictionary] = []
 var setting_choice := 0
+## The keys and buttons page, over the settings: each action's key and button, the row and column
+## chosen, what was last said about a binding, and the action waiting on a key or button, if one is.
+var control_rows: Array[Dictionary] = []
+var control_choice := 0
+var control_column := 0
+var control_note := ""
+var listening := ""
+## The join page's letters, for typing a code on a gamepad, and the one chosen (none on a keyboard).
+var letter_grid: Array[Array] = []
+var letter_choice := Vector2i(-1, -1)
 ## Which page the menu is ("title", "pause" or "summary"), the last run's numbers, and which of
 ## them beat the best.
 var page := ""
@@ -278,7 +288,7 @@ func _draw_interface() -> void:
 		_draw_ally_cards()
 		# The run under way, another gamepad can still drop in.
 		if joining:
-			var keys: Array[String] = ["A", "on another gamepad drops in"]
+			var keys: Array[String] = [InputActions.prompt("menu_choose", InputActions.pad_family()), "on another gamepad drops in"]
 			InterfaceArt.key_line(self, Vector2(floorf((screen_size().x - InterfaceArt.key_line_width(keys)) / 2.0), 26), keys)
 
 
@@ -317,11 +327,13 @@ func _draw_status() -> void:
 		draw_rect(Rect2(x + 10 + roundf(40.0 * charge / charges), y + 1, 1, 5), Palette.PANEL_DARK)
 	InterfaceArt.icon(self, Vector2(x + 58, y), "aim", Palette.OFF_WHITE)
 	PixelFont.draw(self, Vector2(x + 68, y - 1), AIM_NAMES[cat.aim_mode], Palette.OFF_WHITE)
-	InterfaceArt.key_cap(self, Vector2(box.end.x - 14, y - 2), "T")
+	var aim_key := InputActions.prompt("change_aim")
+	InterfaceArt.key_cap(self, Vector2(box.end.x - 6 - InterfaceArt.cap_width(aim_key), y - 2), aim_key)
 	# What he carries, a key away.
 	y += 11
-	InterfaceArt.key_cap(self, Vector2(x, y - 2), "I")
-	PixelFont.draw(self, Vector2(x + 12, y - 1), "gear and stats", Palette.SMOKE)
+	var kit_key := InputActions.prompt("show_kit")
+	InterfaceArt.key_cap(self, Vector2(x, y - 2), kit_key)
+	PixelFont.draw(self, Vector2(x + InterfaceArt.cap_width(kit_key) + 4, y - 1), "gear and stats", Palette.SMOKE)
 
 
 ## A story's line as it's written out, and the keys to hurry it or skip it.
@@ -333,9 +345,9 @@ func _draw_cutscene() -> void:
 		_dialog(speaker, mood, intro)
 	elif not intro.is_empty():
 		_narrate(intro)
-	var keys: Array[String] = ["Esc", "skip"]
+	var keys: Array[String] = [InputActions.prompt("pause"), "skip"]
 	if not intro.is_empty():
-		keys = ["Enter", "next", "Esc", "skip"]
+		keys = [InputActions.prompt("menu_choose"), "next", InputActions.prompt("pause"), "skip"]
 	var width := InterfaceArt.key_line_width(keys)
 	InterfaceArt.key_line(self, Vector2(screen.x - width - 8, screen.y - 16), keys)
 
@@ -354,9 +366,9 @@ func _draw_village() -> void:
 			_bubble(talking.body.position, SPEAKER_NAMES.get(speaker, speaker), intro)
 		elif not intro.is_empty():
 			_narrate(intro)
-		var keys: Array[String] = ["Esc", "skip"]
+		var keys: Array[String] = [InputActions.prompt("pause"), "skip"]
 		if not intro.is_empty():
-			keys = ["Enter", "next", "Esc", "skip"]
+			keys = [InputActions.prompt("menu_choose"), "next", InputActions.prompt("pause"), "skip"]
 		var width := InterfaceArt.key_line_width(keys)
 		InterfaceArt.key_line(self, Vector2(screen.x - width - 8, screen.y - 16), keys)
 		return
@@ -372,7 +384,7 @@ func _draw_village() -> void:
 		_bubble(village_map.jogi.body.position, "", _jogi_line)
 	_shadowed(message, screen.y - 38, Palette.PINK)
 	if not door.is_empty():
-		var keys: Array[String] = ["Enter", door]
+		var keys: Array[String] = [InputActions.prompt("menu_choose"), door]
 		var width := InterfaceArt.key_line_width(keys)
 		InterfaceArt.key_line(self, Vector2(floorf((screen.x - width) / 2.0), screen.y - 24), keys)
 	var tompel := village_map.cat.body.position
@@ -493,7 +505,7 @@ func _draw_news() -> void:
 			PixelFont.draw(self, Vector2(box.position.x + 12, y), line, Palette.OFF_WHITE)
 			y += PixelFont.LINE_HEIGHT
 		y += 6
-	var keys: Array[String] = ["Enter", "got it"]
+	var keys: Array[String] = [InputActions.prompt("menu_choose"), "got it"]
 	var keys_width := InterfaceArt.key_line_width(keys)
 	InterfaceArt.key_line(self, Vector2(floorf((screen.x - keys_width) / 2.0), box.end.y + 6), keys)
 
@@ -643,11 +655,11 @@ func _draw_shop() -> void:
 			PixelFont.draw(self, Vector2(box.position.x + 12, story_top + 2 + index * PixelFont.LINE_HEIGHT), line, Palette.LEAF_LIGHT if index < does.size() else (Palette.BRASS_LIGHT if withheld else Palette.CREAM))
 	if not shop_note.is_empty():
 		InterfaceArt.bold(self, Vector2(box.end.x - 10 - InterfaceArt.bold_width(shop_note), box.position.y + 7), shop_note, Palette.PINK)
-	var keys: Array[String] = ["W S", "choose", "Enter", "take", "Esc", "back"]
+	var keys: Array[String] = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_choose"), "take", InputActions.prompt("menu_back"), "back"]
 	if not shop_tabs.is_empty():
-		keys = ["A D", "tab", "W S", "choose", "Enter", "forge" if shop_page == "forge" else "take, start with, or leave home", "Esc", "back"]
+		keys = [InputActions.prompt("menu_horizontal"), "tab", InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_choose"), "forge" if shop_page == "forge" else "take, start with, or leave home", InputActions.prompt("menu_back"), "back"]
 	elif shop_page in ["book", "privacy"]:
-		keys = ["W S", "choose", "Esc", "back"]
+		keys = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_back"), "back"]
 	var keys_width := InterfaceArt.key_line_width(keys)
 	InterfaceArt.key_line(self, Vector2(floorf((screen.x - keys_width) / 2.0), box.end.y + 6), keys)
 
@@ -758,7 +770,7 @@ func _draw_map() -> void:
 		if not line.is_empty():
 			PixelFont.draw(self, Vector2(box.position.x + 12, y + more * (PixelFont.LINE_HEIGHT + 2)), line, Palette.BRASS_LIGHT if more == 2 and not (chosen.get("boss", "") as String).is_empty() else Palette.CREAM)
 			more += 1
-	var keys: Array[String] = ["W A S D", "choose", "Enter", "go there", "Esc", "back"]
+	var keys: Array[String] = [InputActions.prompt("menu_all"), "choose", InputActions.prompt("menu_choose"), "go there", InputActions.prompt("menu_back"), "back"]
 	var keys_width := InterfaceArt.key_line_width(keys)
 	InterfaceArt.key_line(self, Vector2(floorf((screen.x - keys_width) / 2.0), box.end.y + 6), keys)
 
@@ -1032,16 +1044,16 @@ func _draw_cards() -> void:
 	for index in offer.size():
 		var choice: Dictionary = offer[index]
 		var card := Upgrades.describe(choice)
-		_draw_card(Rect2(x, y, CARD_SIZE.x, height), str(index + 1), choice.rarity, card, not reading)
+		_draw_card(Rect2(x, y, CARD_SIZE.x, height), InputActions.prompt("pick_%d" % (index + 1)), choice.rarity, card, not reading)
 		for line: String in card.explain:
 			if not line in explained:
 				explained.append(line)
 		x += CARD_SIZE.x + gap
 	var keys: Array[String] = []
 	if banishing:
-		keys.append_array(["X", "and a number banishes"])
+		keys.append_array([InputActions.prompt("banish"), "on: a card's key banishes it"])
 	else:
-		keys.append_array(["R", reroll_text(cat), "Tab", "read", "X", "banish"])
+		keys.append_array([InputActions.prompt("reroll"), reroll_text(cat), InputActions.prompt("read_cards"), "read", InputActions.prompt("banish"), "banish"])
 	if cat.offers.size() > 1:
 		keys.append_array(["", "%d more held" % (cat.offers.size() - 1)])
 	var line_width := InterfaceArt.key_line_width(keys)
@@ -1058,7 +1070,7 @@ func _draw_card(box: Rect2, key: String, rarity: int, card: Dictionary, held := 
 	_rarity_frame(box, rarity)
 	# The ribbon: the rarity in words, on its own color.
 	var ribbon := Rect2(box.position + Vector2(2, 2), Vector2(box.size.x - 4, 11))
-	var badge_width := maxi(10, PixelFont.width(key) + 6)
+	var badge_width := maxi(10, int(InterfaceArt.cap_width(key)) if key.begins_with("pad:") else PixelFont.width(key) + 6)
 	draw_rect(ribbon, color)
 	PixelFont.draw(self, ribbon.position + Vector2(badge_width + 4, 1), card.get("ribbon", Upgrades.RARITY_NAMES[rarity]), Palette.GRAPHITE)
 	for pip in rarity + 1:
@@ -1066,7 +1078,10 @@ func _draw_card(box: Rect2, key: String, rarity: int, card: Dictionary, held := 
 	# The key that plays it, on pink.
 	var badge := Rect2(box.position + Vector2(2, 2), Vector2(badge_width, 11))
 	draw_rect(badge, Palette.PINK)
-	PixelFont.draw(self, badge.position + Vector2(3, 1), key, Palette.GRAPHITE)
+	if key.begins_with("pad:"):
+		InterfaceArt.key_cap(self, badge.position, key)
+	else:
+		PixelFont.draw(self, badge.position + Vector2(3, 1), key, Palette.GRAPHITE)
 	# The picture, sunk into the card.
 	var picture := Rect2(box.position + Vector2(5, 17), Vector2(26, 22))
 	InterfaceArt.well(self, picture)
@@ -1122,7 +1137,7 @@ func _draw_explained(lines: Array[String], bottom: float) -> void:
 func _draw_start() -> void:
 	var screen := get_viewport_rect().size
 	if joining:
-		var keys: Array[String] = ["A", "on another gamepad joins as an ally"]
+		var keys: Array[String] = [InputActions.prompt("menu_choose", InputActions.pad_family()), "on another gamepad joins as an ally"]
 		InterfaceArt.key_line(self, Vector2(floorf((screen.x - InterfaceArt.key_line_width(keys)) / 2.0), screen.y - 20), keys)
 	# Waiting on the guests online to come in.
 	var waiting := "Waiting for your allies to come in"
@@ -1215,6 +1230,9 @@ func _draw_held(at: Vector2) -> void:
 ## The settings page: each section's rows, the value on the right, a volume as a bar of ten. The
 ## chosen row is on pink, with the arrows that change it.
 func _draw_settings() -> void:
+	if not control_rows.is_empty():
+		_draw_controls()
+		return
 	var screen := get_viewport_rect().size
 	var row_height := PixelFont.LINE_HEIGHT + 2
 	# Two columns, the way the settings fall: how it looks and sounds on the left, how it plays and
@@ -1270,9 +1288,83 @@ func _draw_settings() -> void:
 		elif row.value != "":
 			var value: String = ("← %s →" % row.value) if chosen and not row.get("action", false) else String(row.value)
 			PixelFont.draw(self, Vector2(right - PixelFont.width(value), y), value, ink)
-	var keys: Array[String] = ["W S", "choose", "A D", "change", "Esc", "back"]
+	var keys: Array[String] = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_horizontal"), "change", InputActions.prompt("menu_back"), "back"]
 	var line_width := InterfaceArt.key_line_width(keys)
 	InterfaceArt.key_line(self, Vector2(floorf((screen.x - line_width) / 2.0), box.end.y + 6), keys)
+
+
+## The keys and buttons page: each action, its key, and its button as the gamepad in hand prints it.
+## The one chosen is lit; waiting on a key or a button, it says so at the foot.
+func _draw_controls() -> void:
+	var screen := get_viewport_rect().size
+	var row_height := 12.0
+	var name_width := 150.0
+	var column_width := 84.0
+	var width := 20.0 + name_width + column_width * 2.0
+	var height := 36.0 + control_rows.size() * row_height + 18.0
+	var box := Rect2(floorf((screen.x - width) / 2.0), floorf((screen.y - height) / 2.0) - 6, width, height)
+	InterfaceArt.panel(self, box)
+	InterfaceArt.bold(self, box.position + Vector2(10, 7), "Keys and buttons", Palette.PINK)
+	var family: String = control_rows[0].family
+	var columns: Array[float] = [box.position.x + 10 + name_width, box.position.x + 10 + name_width + column_width]
+	PixelFont.draw(self, Vector2(columns[0], box.position.y + 21), "Keyboard", Palette.PINK)
+	PixelFont.draw(self, Vector2(columns[1], box.position.y + 21), {"xbox": "Xbox", "playstation": "PlayStation", "nintendo": "Nintendo"}.get(family, "Gamepad"), Palette.PINK)
+	var top := box.position.y + 35
+	for index in control_rows.size():
+		var row: Dictionary = control_rows[index]
+		var y := top + index * row_height
+		var chosen := index == control_choice
+		var bound := not (row.key as String).is_empty() or not (row.button as String).is_empty()
+		if chosen and not bound:
+			draw_rect(Rect2(box.position.x + 6, y - 2, name_width, row_height), Palette.PINK)
+		PixelFont.draw(self, Vector2(box.position.x + 14, y), row.name, Palette.GRAPHITE if chosen and not bound else Palette.OFF_WHITE)
+		if not bound:
+			continue
+		for column in 2:
+			var label: String = row.key if column == 0 else row.button
+			var at := Vector2(columns[column], y - 2)
+			if chosen and column == control_column:
+				draw_rect(Rect2(at - Vector2(3, 1), Vector2(column_width - 6, row_height)), Palette.PINK)
+				if not listening.is_empty():
+					PixelFont.draw(self, at + Vector2(0, 2), "...", Palette.GRAPHITE)
+					continue
+			if label.is_empty():
+				PixelFont.draw(self, at + Vector2(0, 2), "None", Palette.GRAPHITE if chosen and column == control_column else Palette.SMOKE)
+			else:
+				InterfaceArt.key_cap(self, at, label)
+	var note := control_note
+	if not listening.is_empty():
+		var waiting_on: String = control_rows[control_choice].name
+		note = ("Press a key for %s. %s leaves it as it was." if control_column == 0 else "Press a button for %s. Start leaves it as it was.") % [waiting_on.to_lower(), "Esc"]
+	if not note.is_empty():
+		PixelFont.draw(self, Vector2(floorf(box.position.x + (box.size.x - PixelFont.width(note)) / 2.0), box.end.y - 15), note, Palette.BRASS_LIGHT)
+	var keys: Array[String] = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_horizontal"), "keyboard or gamepad", InputActions.prompt("menu_choose"), "change", InputActions.prompt("menu_back"), "back"]
+	InterfaceArt.key_line(self, Vector2(floorf((screen.x - InterfaceArt.key_line_width(keys)) / 2.0), box.end.y + 6), keys)
+
+
+## The join page's letters, centered under a point: the one chosen lit, on a gamepad. Returns
+## where they end, down the screen.
+func _draw_letter_grid(top_center: Vector2) -> float:
+	var cell := Vector2(15, 13)
+	var widths: Array[float] = []
+	for row: Array in letter_grid:
+		var row_width := 0.0
+		for letter: String in row:
+			row_width += maxf(cell.x, PixelFont.width(letter) + 8) + 2
+		widths.append(row_width - 2)
+	var box := Rect2(floorf(top_center.x - widths.max() / 2.0) - 6, top_center.y, widths.max() + 12, letter_grid.size() * (cell.y + 2) + 10)
+	InterfaceArt.panel(self, box)
+	for y in letter_grid.size():
+		var x := floorf(top_center.x - widths[y] / 2.0)
+		for column in letter_grid[y].size():
+			var letter: String = letter_grid[y][column]
+			var size := Vector2(maxf(cell.x, PixelFont.width(letter) + 8), cell.y)
+			var spot := Rect2(Vector2(x, box.position.y + 5 + y * (cell.y + 2)), size)
+			var chosen := letter_choice == Vector2i(column, y)
+			draw_rect(spot, Palette.PINK if chosen else Palette.PANEL_LIGHT)
+			PixelFont.draw(self, spot.position + Vector2(floorf((size.x - PixelFont.width(letter)) / 2.0), 2), letter, Palette.GRAPHITE if chosen else Palette.OFF_WHITE)
+			x += size.x + 2
+	return box.end.y
 
 
 ## The settings' first section in the right-hand column.
@@ -1305,9 +1397,15 @@ func _draw_title() -> void:
 	InterfaceArt.panel(self, box)
 	PixelFont.draw(self, Vector2(floorf(center - PixelFont.width(line) / 2.0), box.position.y + 7), line, Palette.SMOKE)
 	_draw_choices(Vector2(box.position.x + 6, box.position.y + 22), box.size.x - 12)
-	var keys: Array[String] = ["W S", "choose", "Enter", "take"]
+	var keys: Array[String] = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_choose"), "take"]
+	var keys_y := box.end.y + 6
+	# Joining, on a gamepad: the letters to type the code with, under the code.
+	if not letter_grid.is_empty():
+		keys_y = _draw_letter_grid(Vector2(center, box.end.y + 6)) + 6
+		if letter_choice.x >= 0:
+			keys = [InputActions.prompt("menu_all"), "choose", InputActions.prompt("menu_choose"), "type", InputActions.prompt("menu_back"), "back"]
 	var keys_width := InterfaceArt.key_line_width(keys)
-	InterfaceArt.key_line(self, Vector2(floorf((screen.x - keys_width) / 2.0), box.end.y + 6), keys)
+	InterfaceArt.key_line(self, Vector2(floorf((screen.x - keys_width) / 2.0), keys_y), keys)
 	_draw_version()
 
 
@@ -1505,7 +1603,7 @@ func _draw_damage_table() -> void:
 			var x: float = box.position.x + columns[column][1]
 			PixelFont.draw(self, Vector2(x - PixelFont.width(cells[column]), y), cells[column], Palette.OFF_WHITE if column != 2 else Palette.LEAF_LIGHT)
 		y += row
-	var keys: Array[String] = ["Esc", "back"]
+	var keys: Array[String] = [InputActions.prompt("menu_back"), "back"]
 	InterfaceArt.key_line(self, Vector2(floorf((screen.x - InterfaceArt.key_line_width(keys)) / 2.0), box.end.y + 6), keys)
 
 
@@ -1560,7 +1658,7 @@ func _draw_history() -> void:
 		var numbers := "%s   %d%%" % [amount(float(damage[key])), roundi(share * 100.0)]
 		PixelFont.draw(self, Vector2(box.end.x - 12 - PixelFont.width(numbers), y), numbers, Palette.LEAF_LIGHT)
 		y += PixelFont.LINE_HEIGHT + 2
-	var keys: Array[String] = ["W S", "choose", "Esc", "back"]
+	var keys: Array[String] = [InputActions.prompt("menu_vertical"), "choose", InputActions.prompt("menu_back"), "back"]
 	InterfaceArt.key_line(self, Vector2(floorf((screen.x - InterfaceArt.key_line_width(keys)) / 2.0), box.end.y + 6), keys)
 
 
@@ -1590,20 +1688,20 @@ func _draw_allies() -> void:
 		var lines: Array[Array] = []
 		if not ally.get("ready", true):
 			# Their coat, then in: their weapon comes with their first level-up hand.
-			lines.append(["<>", (ally.coat as String).capitalize() + " coat"])
-			lines.append(["A", "come in"])
-			lines.append(["B", "leave"])
+			lines.append([InputActions.prompt("move", InputActions.pad_family()), (ally.coat as String).capitalize() + " coat"])
+			lines.append([InputActions.prompt("dodge", InputActions.pad_family()), "come in"])
+			lines.append([InputActions.prompt("banish", InputActions.pad_family()), "leave"])
 		elif not ally_cat.alive():
 			lines.append(["", "Down: %d s" % ceili(ally_cat.down_for)])
 			lines.append(["", "Stand by them!"])
 		elif not ally_cat.offers.is_empty():
 			var offer: Array = ally_cat.offers[0]
-			var buttons := ["LB", "Up", "RB"]
+			var buttons: Array = [1, 2, 3].map(func(pick: int) -> String: return InputActions.prompt("pick_%d" % pick, InputActions.pad_family()))
 			for choice_index in offer.size():
 				var card := Upgrades.describe(offer[choice_index])
 				lines.append([buttons[choice_index], card.name, offer[choice_index].rarity])
-			lines.append(["Down", reroll_text(ally_cat)])
-			lines.append(["Back", "the whole cards"])
+			lines.append([InputActions.prompt("reroll", InputActions.pad_family()), reroll_text(ally_cat)])
+			lines.append([InputActions.prompt("read_cards", InputActions.pad_family()), "the whole cards"])
 			if ally_cat.offers.size() > 1:
 				lines.append(["", "%d more held" % (ally_cat.offers.size() - 1)])
 		var width := 128.0
@@ -1649,7 +1747,7 @@ func _draw_ally_cards() -> void:
 		InterfaceArt.panel(self, frame)
 		var title := "Ally %d's cards" % ally_cat.player
 		InterfaceArt.bold(self, Vector2(floorf((screen.x - InterfaceArt.bold_width(title)) / 2.0), frame.position.y + 6), title, Palette.PLAYERS[ally_cat.player])
-		var buttons := ["LB", "Up", "RB"]
+		var buttons: Array = [1, 2, 3].map(func(pick: int) -> String: return InputActions.prompt("pick_%d" % pick, InputActions.pad_family()))
 		for index in offer.size():
 			var choice: Dictionary = offer[index]
 			_draw_card(Rect2(frame.position.x + 8 + index * (CARD_SIZE.x + gap), frame.position.y + 22, CARD_SIZE.x, CARD_SIZE.y), buttons[index], choice.rarity, Upgrades.describe(choice))
