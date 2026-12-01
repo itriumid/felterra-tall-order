@@ -3014,9 +3014,11 @@ func _read_ally(ally: Dictionary) -> void:
 	ally_cat.steering = Input.get_vector(InputActions.of("move_left", player), InputActions.of("move_right", player), InputActions.of("move_up", player), InputActions.of("move_down", player))
 	if pressed.call("dodge"):
 		ally_cat.dodge()
+	# Asked every frame, so banishing turned on is kept until a card's chosen.
+	var banishing := _held("banish", player)
 	for index in 3:
 		if pressed.call("pick_%d" % (index + 1)):
-			if _held("banish", player):
+			if banishing:
 				_let_go("banish", player)
 				if ally_cat.banish(index, arena.random):
 					_audio.interface("banish")
