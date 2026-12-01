@@ -176,6 +176,9 @@ const SETTING_ROWS: Array[Array] = [
 	["graphics", "health", "Health shown"],
 	["audio", "master", "Volume"], ["audio", "music", "Music"], ["audio", "effects", "Effects"],
 	["audio", "interface", "Interface"],
+	["controls", "rebind", "Keys and buttons"], ["controls", "prompts", "Button prompts"],
+	["controls", "dead_zone", "Stick dead zone"], ["controls", "rumble", "Rumble"],
+	["controls", "read_cards", "Reading the cards"], ["controls", "banish", "Banishing"],
 	["gameplay", "aim", "Aim"], ["gameplay", "blood", "Blood"], ["gameplay", "story_waits", "Story lines"],
 	["gameplay", "damage_numbers", "Damage numbers"], ["gameplay", "run_log", "Run log"],
 	["online", "updates", "Check for updates"], ["online", "discord", "Discord activity"],
@@ -183,6 +186,14 @@ const SETTING_ROWS: Array[Array] = [
 	["progress", "show_log", "Show the run log's folder"],
 	["progress", "reset", "Reset all progress"],
 	["", "back", "Back"],
+]
+## The join page's letters, for typing a room's code on a gamepad: the code's own letters, the
+## digits and a dot for an address, then taking one back, and joining.
+const LETTER_GRID: Array[Array] = [
+	["A", "B", "C", "D", "E", "F", "G", "H", "J", "K"],
+	["M", "N", "P", "Q", "R", "S", "T", "U", "V", "W"],
+	["X", "Y", "Z", "2", "3", "4", "5", "6", "7", "8"],
+	["9", "0", "1", ".", "Back", "Join"],
 ]
 ## The pages shown over the title's world, not a run's.
 const TITLE_PAGES: Array[String] = ["title", "together", "join", "waiting"]
@@ -232,6 +243,22 @@ var _glow_level := -1
 const LEVEL_GLOW_TIME := 0.9
 var _entities: EntitiesView
 var _audio: AudioDirector
+## The gamepads shaking as the fight does.
+var _rumble := Rumble.new()
+## The keys and buttons page: the row and column chosen (0 the keyboard, 1 the gamepad), the action
+## waiting on a key or button ("" when none), what was last said about a binding, and the frame a
+## binding was made in, whose presses mean nothing else.
+var _control_choice := 0
+var _control_column := 0
+var _listening := ""
+var _control_note := ""
+var _bound_on_frame := -1
+## Reading the cards and banishing, set to be pressed once and again: which are on, by action and
+## player, and the frame each last flipped, so asking twice in one frame flips it once.
+var _toggled := {}
+var _flipped_on := {}
+## The letter chosen on the join page's grid, as column and row.
+var _letter_choice := Vector2i.ZERO
 var _music: MusicDirector
 var _ground: GroundView
 var _outfit := 0
@@ -392,6 +419,8 @@ var _keeping_settings := false
 var _open_settings_first := false
 ## For screenshots: the privacy page opened from the settings.
 var _open_privacy_first := false
+## For screenshots: the keys and buttons page opened from the settings.
+var _open_keys_first := false
 ## For pictures of the game: the title bare but for its name.
 var _overlay_cover := false
 var _open_menu_first := false
@@ -579,6 +608,13 @@ func _ready() -> void:
 		elif argument == "--privacy":
 			_open_settings_first = true
 			_open_privacy_first = true
+		elif argument == "--keys":
+			_open_settings_first = true
+			_open_keys_first = true
+		elif argument.begins_with("--prompts="):
+			# As if a gamepad of that family were in his hands: its buttons in every prompt.
+			settings.set_value("controls", "prompts", argument.trim_prefix("--prompts="))
+			InputActions.last_used = "gamepad"
 		elif argument.begins_with("--menu-after="):
 			_menu_after = argument.trim_prefix("--menu-after=").to_float()
 		elif argument == "--sturdy":
@@ -679,7 +715,9 @@ func _ready() -> void:
 			_open_page("pause")
 			if _open_settings_first:
 				_settings_from = "pause"
-				_page = "privacy" if _open_privacy_first else "settings"
+				_page = "privacy" if _open_privacy_first else ("controls" if _open_keys_first else "settings")
+				if _open_keys_first:
+					_control_column = 0 if InputActions.last_used == "keyboard" else 1
 
 
 func _build_scene() -> void:
@@ -826,6 +864,8 @@ func _watch(watched: Arena, watched_cat: Cat) -> void:
 	_entities.arena = watched
 	_ground.arena = watched
 	_audio.watch(watched)
+	_rumble.forget()
+	_toggled.clear()
 	_music.arena = watched
 	_music.cat = watched_cat
 	_overlay.arena = watched
@@ -906,7 +946,7 @@ func _arrive(from_the_forest: bool) -> void:
 	if telling:
 		lines = INTRO.duplicate()
 		village_map.jogi_held = true
-		_news.append({"title": "The village", "text": "Walk with W A S D. At a door, Enter uses what's inside; a ruin's door says what brings it back."})
+		_news.append({"title": "The village", "text": "Walk with %s. At a door, %s uses what's inside; a ruin's door says what brings it back." % [InputActions.words("move"), InputActions.words("menu_choose")]})
 		_news.append({"title": "The gate", "text": "Walk out through the gate, on the right, or back down the forest path, on the left, to set out. The board by the gate chooses where."})
 	elif not from_the_forest:
 		for area_id in _lessons_due():
@@ -1423,7 +1463,7 @@ func _chapters() -> Array[Dictionary]:
 ## Escape goes back to the village.
 func _read_shop() -> void:
 	var rows := _shop_rows()
-	if Input.is_action_just_pressed("pause"):
+	if InputActions.back():
 		_audio.interface("menu_back")
 		if _page == "privacy":
 			# Back to the settings it was opened from.
@@ -1433,13 +1473,13 @@ func _read_shop() -> void:
 			return
 		_close_page()
 		return
-	var back := Input.is_action_just_pressed("move_up")
-	var on := Input.is_action_just_pressed("move_down")
+	var back := InputActions.menu("up")
+	var on := InputActions.menu("down")
 	if _page == "board":
-		back = back or Input.is_action_just_pressed("move_left")
-		on = on or Input.is_action_just_pressed("move_right")
-	elif _page in ["forge", "pack"] and (Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")):
-		_shop_tab = wrapi(_shop_tab + (1 if Input.is_action_just_pressed("move_right") else -1), 0, _tabs().size())
+		back = back or InputActions.menu("left")
+		on = on or InputActions.menu("right")
+	elif _page in ["forge", "pack"] and (InputActions.menu("left") or InputActions.menu("right")):
+		_shop_tab = wrapi(_shop_tab + (1 if InputActions.menu("right") else -1), 0, _tabs().size())
 		_shop_choice = 0
 		_audio.interface("menu_move")
 		rows = _shop_rows()
@@ -1488,7 +1528,7 @@ func _read_shop() -> void:
 			_keep_village()
 			village_map.cat.coat = village.coat
 			_village_view.dress(village)
-	if Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down") or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+	if InputActions.menu("up") or InputActions.menu("down") or InputActions.menu("left") or InputActions.menu("right"):
 		_overlay.shop_note = ""
 	_overlay.shop_page = _page
 	_overlay.shop_title = {"forge": "The smithy", "pack": "Your pack", "looks": "The weaver's hut", "board": "The map of the forest", "book": "The book of stories", "privacy": "Privacy and terms", "market": "The market", "healer": "The healer's hut", "shrine": "The Great Tiger's shrine"}[_page]
@@ -1755,6 +1795,8 @@ func _step_world(delta: float) -> void:
 	if _village_view.arena != null:
 		_village_view.take_events(events)
 	_audio.take_events(events)
+	_rumble.strength = settings.get_value("controls", "rumble")
+	_rumble.feel(arena, events, _device_of)
 	if steps > 0:
 		_overlay.step_milliseconds = (Time.get_ticks_usec() - started) / 1000.0 / steps
 	_overlay.fight_milliseconds = _entities.draw_milliseconds
@@ -2206,7 +2248,7 @@ func _close_page() -> void:
 func _read_page() -> void:
 	if _page == "news":
 		# Read, and put away.
-		if Input.is_action_just_pressed("menu_choose") or Input.is_action_just_pressed("pause"):
+		if Input.is_action_just_pressed("menu_choose") or InputActions.back():
 			_audio.interface("menu_choose")
 			_overlay.news.clear()
 			_close_page()
@@ -2222,6 +2264,8 @@ func _read_page() -> void:
 		return
 	if _page == "settings":
 		_read_settings()
+	elif _page == "controls":
+		_read_keys_page()
 	elif _page in REPORTS:
 		_read_report()
 	else:
@@ -2236,25 +2280,41 @@ func _read_page() -> void:
 	_overlay.menu = _menu_lines()
 	_overlay.menu_choice = _menu_choice
 	_overlay.setting_rows.clear()
-	if _page == "settings":
+	if _page in ["settings", "controls"]:
 		_overlay.setting_rows = _setting_lines()
 	_overlay.setting_choice = _setting_choice
+	_overlay.control_rows.clear()
+	if _page == "controls":
+		_overlay.control_rows = _control_lines()
+	_overlay.control_choice = _control_choice
+	_overlay.control_column = _control_column
+	_overlay.control_note = _control_note
+	_overlay.listening = _listening
+	var letters: Array[Array] = []
+	if _page == "join":
+		letters = LETTER_GRID.duplicate()
+	_overlay.letter_grid = letters
+	_overlay.letter_choice = _letter_choice if InputActions.last_used == "gamepad" else Vector2i(-1, -1)
 
 
 ## A page of choices: up and down choose, Enter or Space takes it, Escape closes the pause menu.
 func _read_choices() -> void:
 	var choices: Array = _choices(_page)
-	if Input.is_action_just_pressed("pause") and _page in ["pause", "village_pause", "guest_pause"]:
+	if InputActions.back() and _page in ["pause", "village_pause", "guest_pause"]:
 		_close_page()
 		return
-	if Input.is_action_just_pressed("pause") and _page in ["together", "join"]:
+	if InputActions.back() and _page in ["together", "join"]:
 		_audio.interface("menu_back")
 		_open_page("title")
 		return
-	if Input.is_action_just_pressed("move_up"):
+	# On a gamepad, the code's typed from the grid of letters; on the keyboard, it's just typed.
+	if _page == "join" and InputActions.last_used == "gamepad":
+		_read_letter_grid()
+		return
+	if InputActions.menu("up"):
 		_menu_choice = wrapi(_menu_choice - 1, 0, choices.size())
 		_audio.interface("menu_move")
-	if Input.is_action_just_pressed("move_down"):
+	if InputActions.menu("down"):
 		_menu_choice = wrapi(_menu_choice + 1, 0, choices.size())
 		_audio.interface("menu_move")
 	if not Input.is_action_just_pressed("menu_choose"):
@@ -2328,7 +2388,7 @@ func _read_choices() -> void:
 ## another page, which shows behind them.
 func _shown_page() -> String:
 	# The privacy page is opened from the settings, over the same page they were.
-	if _page in ["settings", "privacy"]:
+	if _page in ["settings", "privacy", "controls"]:
 		return _settings_from
 	if _page in REPORTS:
 		return _report_from
@@ -2338,39 +2398,39 @@ func _shown_page() -> String:
 ## The damage table or the run history: Escape or Enter goes back; in the history, up and down
 ## choose a run to look at.
 func _read_report() -> void:
-	if Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("menu_choose"):
+	if InputActions.back() or Input.is_action_just_pressed("menu_choose"):
 		_page = _report_from
 		_audio.interface("menu_back")
 		return
 	if _page == "history" and not records.history.is_empty():
-		if Input.is_action_just_pressed("move_up"):
+		if InputActions.menu("up"):
 			_history_choice = wrapi(_history_choice - 1, 0, records.history.size())
 			_audio.interface("menu_move")
-		if Input.is_action_just_pressed("move_down"):
+		if InputActions.menu("down"):
 			_history_choice = wrapi(_history_choice + 1, 0, records.history.size())
 			_audio.interface("menu_move")
 
 
 ## The settings page: up and down choose a row, left and right change it, Escape goes back.
 func _read_settings() -> void:
-	if Input.is_action_just_pressed("pause"):
+	if InputActions.back():
 		_page = _settings_from
 		_reset_state = ""
 		_audio.interface("menu_back")
 		return
-	if Input.is_action_just_pressed("move_up"):
+	if InputActions.menu("up"):
 		_setting_choice = wrapi(_setting_choice - 1, 0, SETTING_ROWS.size())
 		_audio.interface("menu_move")
-	if Input.is_action_just_pressed("move_down"):
+	if InputActions.menu("down"):
 		_setting_choice = wrapi(_setting_choice + 1, 0, SETTING_ROWS.size())
 		_audio.interface("menu_move")
-	if Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down") or Input.is_action_just_pressed("pause"):
+	if InputActions.menu("up") or InputActions.menu("down") or InputActions.back():
 		_reset_state = ""
 	var row: Array = SETTING_ROWS[_setting_choice]
 	var direction := 0
-	if Input.is_action_just_pressed("move_left"):
+	if InputActions.menu("left"):
 		direction = -1
-	elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("menu_choose"):
+	elif InputActions.menu("right") or Input.is_action_just_pressed("menu_choose"):
 		direction = 1
 	if direction == 0:
 		return
@@ -2385,6 +2445,14 @@ func _read_settings() -> void:
 	if row[1] == "show_log":
 		if Input.is_action_just_pressed("menu_choose"):
 			_show_run_log()
+		return
+	if row[1] == "rebind":
+		if Input.is_action_just_pressed("menu_choose"):
+			_audio.interface("menu_choose")
+			_page = "controls"
+			_control_choice = 0
+			_control_column = 0 if InputActions.last_used == "keyboard" else 1
+			_control_note = ""
 		return
 	if row[1] == "privacy":
 		if Input.is_action_just_pressed("menu_choose"):
@@ -2516,6 +2584,9 @@ func _setting_lines() -> Array[Dictionary]:
 		elif row[1] == "privacy":
 			line.action = true
 			line.value = "What's kept, what's sent"
+		elif row[1] == "rebind":
+			line.action = true
+			line.value = "Change them"
 		elif row[1] != "back":
 			var value: Variant = settings.get_value(row[0], row[1])
 			match row[1]:
@@ -2527,6 +2598,9 @@ func _setting_lines() -> Array[Dictionary]:
 				"story_waits": line.value = "Wait for Enter" if value else "Move on by themselves"
 				"run_log": line.value = "On: kept on this computer" if value else "Off"
 				"discord": line.value = "On: friends see what you play" if value else "Off"
+				"prompts": line.value = {"auto": "From the gamepad", "xbox": "Xbox", "playstation": "PlayStation", "nintendo": "Nintendo"}[value]
+				"dead_zone": line.value = "%d%% of the way" % value
+				"read_cards", "banish": line.value = {"hold": "Hold it down", "toggle": "Press on, press off"}[value]
 				_:
 					if value is bool:
 						line.value = "On" if value else "Off"
@@ -2557,7 +2631,8 @@ func _read_controls() -> void:
 	# Cards: 1, 2 and 3 play a choice from the oldest offer; with X held, they banish it instead.
 	for index in 3:
 		if Input.is_action_just_pressed("pick_%d" % (index + 1)):
-			if Input.is_action_pressed("banish"):
+			if _held("banish", 0):
+				_let_go("banish", 0)
 				if cat.banish(index, arena.random):
 					_audio.interface("banish")
 			elif cat.play(index):
@@ -2565,8 +2640,8 @@ func _read_controls() -> void:
 	if Input.is_action_just_pressed("reroll"):
 		if cat.reroll(arena.random):
 			_audio.interface("reroll")
-	_overlay.reading = Input.is_action_pressed("read_cards") or _always_reading
-	_overlay.banishing = Input.is_action_pressed("banish")
+	_overlay.reading = _held("read_cards", 0) or _always_reading
+	_overlay.banishing = _held("banish", 0)
 	# Shortcuts for settings: they change the saved settings, as the menu would.
 	if Input.is_action_just_pressed("change_aim"):
 		settings.step("gameplay", "aim", 1)
@@ -2583,6 +2658,171 @@ func _read_controls() -> void:
 		_settings_changed()
 	if Input.is_action_just_pressed("pause") or _allies.any(func(ally: Dictionary) -> bool: return _has_buttons(ally) and Input.is_action_just_pressed(InputActions.of("pause", ally.cat.player))):
 		_open_page("pause")
+
+
+## Whether a player has reading or banishing on: held down, or, set to be pressed once and again,
+## turned on.
+func _held(action: String, player: int) -> bool:
+	var name := InputActions.of(action, player)
+	if settings.get_value("controls", action) != "toggle":
+		return Input.is_action_pressed(name)
+	var frame := Engine.get_process_frames()
+	if Input.is_action_just_pressed(name) and _flipped_on.get(name, -1) != frame:
+		_toggled[name] = not _toggled.get(name, false)
+		_flipped_on[name] = frame
+	return _toggled.get(name, false)
+
+
+## Turned on to banish one card, it's off again once that card's gone.
+func _let_go(action: String, player: int) -> void:
+	_toggled.erase(InputActions.of(action, player))
+
+
+## The gamepad a player is holding, to shake: player 0's, the last one he used, if he's on one;
+## an ally's, the one they joined on.
+func _device_of(player: int) -> int:
+	if player == 0:
+		return InputActions.last_pad if InputActions.last_used == "gamepad" else -1
+	for device: int in InputActions.claimed:
+		if InputActions.claimed[device] == player:
+			return device
+	return -1
+
+
+## The keys and buttons page: up and down choose an action, left and right the keyboard or the
+## gamepad, Enter waits for the key or button to bind it to; at the foot, putting them all back as
+## they came, and going back to the settings.
+func _read_keys_page() -> void:
+	if not _listening.is_empty() or Engine.get_process_frames() == _bound_on_frame:
+		return
+	var count := InputActions.REBINDABLE.size() + 2
+	if InputActions.back():
+		_page = "settings"
+		_control_note = ""
+		_audio.interface("menu_back")
+		return
+	if InputActions.menu("up") or InputActions.menu("down"):
+		_control_choice = wrapi(_control_choice + (-1 if InputActions.menu("up") else 1), 0, count)
+		_control_note = ""
+		_audio.interface("menu_move")
+	if InputActions.menu("left") or InputActions.menu("right"):
+		_control_column = 1 - _control_column
+		_control_note = ""
+		_audio.interface("menu_move")
+	if not Input.is_action_just_pressed("menu_choose"):
+		return
+	_audio.interface("menu_choose")
+	if _control_choice == count - 2:
+		InputActions.reset()
+		InputActions.register()
+		_keep_bindings()
+		_control_note = "All back as they came"
+		return
+	if _control_choice == count - 1:
+		_page = "settings"
+		return
+	var action: String = InputActions.REBINDABLE[_control_choice][0]
+	if _control_column == 1 and action in InputActions.WALKING:
+		_control_note = "On a gamepad, walking is the left stick's"
+		return
+	_listening = action
+
+
+## Waiting on a key or a button for the action chosen: Escape or Start leaves it as it was. A key
+## or a button already bound to something else swaps with it; the menus' own can't be taken.
+func _listen(event: InputEvent) -> void:
+	var result := ""
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_ESCAPE:
+			_listening = ""
+			_control_note = "Left as it was"
+		elif _control_column == 0:
+			result = InputActions.bind_key(_listening, event.physical_keycode)
+		else:
+			return
+	elif event is InputEventJoypadButton and event.pressed and not InputActions.claimed.has(event.device):
+		if event.button_index == JOY_BUTTON_START:
+			_listening = ""
+			_control_note = "Left as it was"
+		elif _control_column == 1:
+			result = InputActions.bind_button(_listening, event.button_index)
+		else:
+			return
+	else:
+		return
+	_bound_on_frame = Engine.get_process_frames()
+	get_viewport().set_input_as_handled()
+	if _listening.is_empty():
+		_audio.interface("menu_back")
+		return
+	if result == "fixed":
+		_control_note = "That one's the menus' own: try another"
+		return
+	_control_note = "" if result.is_empty() else "Swapped with %s" % _action_name(result).to_lower()
+	_listening = ""
+	_keep_bindings()
+	_audio.interface("menu_choose")
+
+
+## An action as the keys and buttons page names it.
+func _action_name(action: String) -> String:
+	for entry: Array in InputActions.REBINDABLE:
+		if entry[0] == action:
+			return entry[1]
+	return action
+
+
+## The bindings kept with the settings, as they stand now.
+func _keep_bindings() -> void:
+	settings.take_bindings()
+	if _keeping_settings:
+		settings.save()
+
+
+## Each row of the keys and buttons page: {name, key, button}, the key's name and the button as a
+## prompt draws it; then putting them all back, and going back.
+func _control_lines() -> Array[Dictionary]:
+	var family := InputActions.pad_family()
+	var rows: Array[Dictionary] = []
+	for entry: Array in InputActions.REBINDABLE:
+		var action: String = entry[0]
+		var button := InputActions.prompt("move", family) if action in InputActions.WALKING else InputActions.prompt(action, family)
+		rows.append({"name": entry[1], "key": InputActions.key_name(InputActions.keys[action]), "button": button, "family": family})
+	rows.append({"name": "Put them all back", "key": "", "button": "", "family": family})
+	rows.append({"name": "Back", "key": "", "button": "", "family": family})
+	return rows
+
+
+## The join page on a gamepad: the D-pad chooses a letter, A types it; Back takes the last one
+## back, and Join joins.
+func _read_letter_grid() -> void:
+	var moved := Vector2i.ZERO
+	if InputActions.menu("up"):
+		moved.y = -1
+	elif InputActions.menu("down"):
+		moved.y = 1
+	elif InputActions.menu("left"):
+		moved.x = -1
+	elif InputActions.menu("right"):
+		moved.x = 1
+	if moved != Vector2i.ZERO:
+		_letter_choice.y = wrapi(_letter_choice.y + moved.y, 0, LETTER_GRID.size())
+		var row: Array = LETTER_GRID[_letter_choice.y]
+		_letter_choice.x = wrapi(_letter_choice.x + moved.x, 0, row.size()) if moved.x != 0 else mini(_letter_choice.x, row.size() - 1)
+		_audio.interface("menu_move")
+	if not Input.is_action_just_pressed("menu_choose"):
+		return
+	var letter: String = LETTER_GRID[_letter_choice.y][_letter_choice.x]
+	_audio.interface("menu_choose")
+	match letter:
+		"Back":
+			_address = _address.left(-1)
+		"Join":
+			if not _address.is_empty() and _online.join(_address):
+				_open_page("waiting")
+		_:
+			if _address.length() < 39:
+				_address += letter
 
 
 ## Whether the run is still waiting on someone to choose what they start with.
@@ -2612,6 +2852,10 @@ func _can_join() -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	InputActions.note(event)
+	if _page == "controls" and not _listening.is_empty():
+		_listen(event)
+		return
 	if event is InputEventMouseMotion:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_pointer_away.start()
@@ -2747,7 +2991,8 @@ func _read_ally(ally: Dictionary) -> void:
 		ally_cat.dodge()
 	for index in 3:
 		if pressed.call("pick_%d" % (index + 1)):
-			if Input.is_action_pressed(InputActions.of("banish", player)):
+			if _held("banish", player):
+				_let_go("banish", player)
 				if ally_cat.banish(index, arena.random):
 					_audio.interface("banish")
 			elif ally_cat.play(index):
@@ -2756,7 +3001,7 @@ func _read_ally(ally: Dictionary) -> void:
 		if ally_cat.reroll(arena.random):
 			_audio.interface("reroll")
 	# --reading shows the first ally's whole cards too, for a screenshot.
-	ally.reading = Input.is_action_pressed(InputActions.of("read_cards", player)) or (_always_reading and player == 1)
+	ally.reading = _held("read_cards", player) or (_always_reading and player == 1)
 
 
 # Hosting online: guests as allies.
@@ -2999,6 +3244,8 @@ func _guest_frame(delta: float) -> void:
 			_entities.take_events(events)
 			_overlay.take_hits(events)
 			_audio.take_events(events)
+			_rumble.strength = settings.get_value("controls", "rumble")
+			_rumble.feel(arena, events, _device_of)
 			steered_to = arrival[1]
 		_online.arrived.clear()
 		_truth.clear()
@@ -3080,12 +3327,13 @@ func _guest_controls(mine: Cat) -> void:
 		_online.send_press("dodge", 0)
 	for index in 3:
 		if Input.is_action_just_pressed("pick_%d" % (index + 1)):
-			_online.send_press("banish" if Input.is_action_pressed("banish") else "pick", index)
+			_online.send_press("banish" if _held("banish", 0) else "pick", index)
+			_let_go("banish", 0)
 			_audio.interface("card")
 	if Input.is_action_just_pressed("reroll"):
 		_online.send_press("reroll", 0)
-	_overlay.reading = Input.is_action_pressed("read_cards")
-	_overlay.banishing = Input.is_action_pressed("banish")
+	_overlay.reading = _held("read_cards", 0)
+	_overlay.banishing = _held("banish", 0)
 	if Input.is_action_just_pressed("show_kit"):
 		_overlay.show_kit = not _overlay.show_kit
 	if Input.is_action_just_pressed("pause"):

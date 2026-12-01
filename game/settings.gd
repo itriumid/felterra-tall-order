@@ -14,6 +14,15 @@ const FALLEN: Array[int] = [0, 100, 300, 600]
 ## How his health shows: as a bar with its number beside it, the bar alone, or the number alone,
 ## for those who'd rather have less on screen.
 const HEALTH_SHOWN: Array[String] = ["both", "bar", "number"]
+## How a gamepad's buttons are drawn in the prompts: worked out from the pad, or the player's say.
+const PROMPT_STYLES: Array[String] = ["auto", "xbox", "playstation", "nintendo"]
+## Holding a key down, or pressing it once to turn it on and again to turn it off: for reading the
+## cards whole, and for banishing with a card, both easier pressed once on a handheld's buttons.
+const HOLD_OR_TOGGLE: Array[String] = ["hold", "toggle"]
+## How far a stick goes before it counts, in hundredths of the whole way: a worn stick drifts.
+const DEAD_ZONE_STEP := 5
+const DEAD_ZONE_LEAST := 5
+const DEAD_ZONE_MOST := 50
 
 ## Every setting, its section, and its default. Volumes are 0 to 10.
 const DEFAULTS := {
@@ -21,6 +30,11 @@ const DEFAULTS := {
 	"audio": {"master": 8, "music": 7, "effects": 8, "interface": 6},
 	# The run log is off unless a playtester turns it on: see RunLog.
 	"gameplay": {"aim": "nearest", "blood": true, "story_waits": false, "damage_numbers": true, "run_log": false},
+	# How the controls feel, and how a gamepad's buttons are drawn. Rumble is 0 to 10; 0 is off.
+	"controls": {"prompts": "auto", "dead_zone": 20, "rumble": 6, "read_cards": "hold", "banish": "hold"},
+	# The player's own bindings, by action: the physical key, and the gamepad button (-1 for none).
+	# Empty until something's rebound: InputActions has the rest.
+	"bindings": {"keys": {}, "buttons": {}},
 	# Whether the title asks if there's a newer version: it sends nothing but the asking. And
 	# whether the Discord app on this computer is told what he's playing, for his friends to see.
 	"online": {"updates": true, "discord": true},
@@ -53,6 +67,12 @@ func step(section: String, key: String, direction: int) -> void:
 		values[section][key] = WINDOW_SCALES[clampi(WINDOW_SCALES.find(value) + direction, 0, WINDOW_SCALES.size() - 1)]
 	elif key == "health":
 		values[section][key] = HEALTH_SHOWN[wrapi(HEALTH_SHOWN.find(value) + direction, 0, HEALTH_SHOWN.size())]
+	elif key == "prompts":
+		values[section][key] = PROMPT_STYLES[wrapi(PROMPT_STYLES.find(value) + direction, 0, PROMPT_STYLES.size())]
+	elif key in ["read_cards", "banish"]:
+		values[section][key] = HOLD_OR_TOGGLE[wrapi(HOLD_OR_TOGGLE.find(value) + direction, 0, HOLD_OR_TOGGLE.size())]
+	elif key == "dead_zone":
+		values[section][key] = clampi(int(value) + direction * DEAD_ZONE_STEP, DEAD_ZONE_LEAST, DEAD_ZONE_MOST)
 	elif key == "fallen":
 		values[section][key] = FALLEN[clampi(FALLEN.find(value) + direction, 0, FALLEN.size() - 1)]
 	else:
@@ -77,6 +97,8 @@ func save(path := PATH) -> bool:
 func load_from(path := PATH) -> void:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
+		# The first time on a handheld, full screen: a window on a seven-inch screen is no use.
+		values.graphics.full_screen = handheld()
 		return
 	for section: String in DEFAULTS:
 		for key: String in DEFAULTS[section]:
@@ -88,10 +110,40 @@ func load_from(path := PATH) -> void:
 			values.graphics.fallen = DEFAULTS.graphics.fallen
 		if section == "graphics" and not values.graphics.health in HEALTH_SHOWN:
 			values.graphics.health = DEFAULTS.graphics.health
+		if section == "controls":
+			if not values.controls.prompts in PROMPT_STYLES:
+				values.controls.prompts = DEFAULTS.controls.prompts
+			for held: String in ["read_cards", "banish"]:
+				if not values.controls[held] in HOLD_OR_TOGGLE:
+					values.controls[held] = DEFAULTS.controls[held]
+			values.controls.dead_zone = clampi(values.controls.dead_zone, DEAD_ZONE_LEAST, DEAD_ZONE_MOST)
+			values.controls.rumble = clampi(values.controls.rumble, 0, 10)
 
 
-## Puts the graphics and audio settings into effect. The gameplay ones are read by the run.
+## The bindings as InputActions has them now, kept here to be saved.
+func take_bindings() -> void:
+	values.bindings.keys = InputActions.keys.duplicate()
+	values.bindings.buttons = InputActions.buttons.duplicate()
+
+
+## Whether this is a handheld: a Steam Deck says so, and anything else is a screen less than nine
+## inches across.
+static func handheld() -> bool:
+	if OS.has_environment("SteamDeck"):
+		return true
+	if DisplayServer.get_name() == "headless":
+		return false
+	var screen := DisplayServer.screen_get_size()
+	var dpi := DisplayServer.screen_get_dpi()
+	return dpi > 0 and screen.x > 0 and float(screen.x) / dpi < 9.0
+
+
+## Puts the graphics, audio and controls settings into effect. The gameplay ones are read by the
+## run.
 func apply() -> void:
+	InputActions.prompts = get_value("controls", "prompts")
+	InputActions.take_from(get_value("bindings", "keys"), get_value("bindings", "buttons"), get_value("controls", "dead_zone") / 100.0)
+	InputActions.register()
 	var full := bool(get_value("graphics", "full_screen"))
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED)

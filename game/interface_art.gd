@@ -90,14 +90,111 @@ static func icon(canvas: CanvasItem, at: Vector2, name: String, color: Color) ->
 				canvas.draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), color)
 
 
-## A key, drawn as a cap with its label, so controls read as keys to press.
+## A key, drawn as a cap with its label, so controls read as keys to press; or a gamepad's button,
+## as "pad:<family>:<button>" (InputActions.prompt), drawn the way that pad prints it.
 static func key_cap(canvas: CanvasItem, at: Vector2, label: String) -> float:
+	if label.begins_with("pad:"):
+		return _pad_cap(canvas, at.round(), label)
 	var width := PixelFont.width(label) + 6
 	var box := Rect2(at.round(), Vector2(width, PixelFont.HEIGHT + 3))
 	canvas.draw_rect(box, Palette.PANEL_DARK)
 	canvas.draw_rect(Rect2(box.position, box.size - Vector2(0, 1)), Palette.PANEL_LIGHT)
 	PixelFont.draw(canvas, box.position + Vector2(3, 1), label, Palette.OFF_WHITE)
 	return width
+
+
+## How wide a key cap or a button is drawn.
+static func cap_width(label: String) -> float:
+	if not label.begins_with("pad:"):
+		return PixelFont.width(label) + 6
+	var parts := label.split(":")
+	if not parts[2].is_valid_int() or _round(int(parts[2])) or int(parts[2]) in InputActions.DPAD_NAMES:
+		return ROUND_SIZE
+	return PixelFont.width(InputActions.button_name(int(parts[2]), parts[1])) + 6
+
+
+## A gamepad's buttons as they're drawn: the four on its face round, in the family's way (Xbox's
+## letters ringed in their colors, PlayStation's shapes in theirs, Nintendo's letters plain); the
+## D-pad and the stick as small pictures of themselves; the rest as caps with their printed names.
+const ROUND_SIZE := 12
+const ROUND := [
+	"....xxxx....", "..xxxxxxxx..", ".xxxxxxxxxx.", ".xxxxxxxxxx.", "xxxxxxxxxxxx", "xxxxxxxxxxxx",
+	"xxxxxxxxxxxx", "xxxxxxxxxxxx", ".xxxxxxxxxx.", ".xxxxxxxxxx.", "..xxxxxxxx..", "....xxxx....",
+]
+## The same, a pixel in all round: inside its ring.
+const ROUND_INSIDE := [
+	"............", "....xxxx....", "..xxxxxxxx..", "..xxxxxxxx..", ".xxxxxxxxxx.", ".xxxxxxxxxx.",
+	".xxxxxxxxxx.", ".xxxxxxxxxx.", "..xxxxxxxx..", "..xxxxxxxx..", "....xxxx....", "............",
+]
+## PlayStation's shapes, six pixels square, by the button they're on.
+const SHAPES := {
+	JOY_BUTTON_A: ["x....x", ".x..x.", "..xx..", "..xx..", ".x..x.", "x....x"],
+	JOY_BUTTON_B: [".xxxx.", "x....x", "x....x", "x....x", "x....x", ".xxxx."],
+	JOY_BUTTON_X: ["xxxxxx", "x....x", "x....x", "x....x", "x....x", "xxxxxx"],
+	JOY_BUTTON_Y: ["..xx..", "..xx..", ".x..x.", ".x..x.", "x....x", "xxxxxx"],
+}
+## The D-pad, nine pixels square, and which arm each of its buttons is.
+const DPAD := ["...xxx...", "...xxx...", "...xxx...", "xxxxxxxxx", "xxxxxxxxx", "xxxxxxxxx", "...xxx...", "...xxx...", "...xxx..."]
+const DPAD_ARMS := {
+	JOY_BUTTON_DPAD_UP: Rect2i(3, 0, 3, 3), JOY_BUTTON_DPAD_DOWN: Rect2i(3, 6, 3, 3),
+	JOY_BUTTON_DPAD_LEFT: Rect2i(0, 3, 3, 3), JOY_BUTTON_DPAD_RIGHT: Rect2i(6, 3, 3, 3),
+}
+const STICK := ["..xxxx..", ".x....x.", "x......x", "x..xx..x", "x..xx..x", "x......x", ".x....x.", "..xxxx.."]
+
+
+static func _round(button: int) -> bool:
+	return button in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y]
+
+
+## Each family's colors for its face buttons: Xbox rings its letters, PlayStation colors its shapes.
+static func _face_color(family: String, button: int) -> Color:
+	if family == "xbox":
+		return {JOY_BUTTON_A: Palette.LEAF_LIGHT, JOY_BUTTON_B: Palette.SCARF_RED, JOY_BUTTON_X: Palette.CLOTH_LIGHT, JOY_BUTTON_Y: Palette.BRASS}[button]
+	if family == "playstation":
+		return {JOY_BUTTON_A: Palette.CLOTH_LIGHT, JOY_BUTTON_B: Palette.PINK, JOY_BUTTON_X: Palette.PINK, JOY_BUTTON_Y: Palette.PAINT_TEAL}[button]
+	return Palette.PANEL_LIGHT
+
+
+static func _pixels(canvas: CanvasItem, at: Vector2, rows: Array, color: Color) -> void:
+	for y in rows.size():
+		for x in (rows[y] as String).length():
+			if rows[y][x] == "x":
+				canvas.draw_rect(Rect2(at + Vector2(x, y), Vector2.ONE), color)
+
+
+static func _pad_cap(canvas: CanvasItem, at: Vector2, label: String) -> float:
+	var parts := label.split(":")
+	var family := parts[1]
+	if parts[2].begins_with("dpad") or (parts[2].is_valid_int() and int(parts[2]) in InputActions.DPAD_NAMES):
+		# A light cap, the cross sunk into it dark, and the arms meant lit.
+		_pixels(canvas, at, ROUND, Palette.PANEL_LIGHT)
+		_pixels(canvas, at + Vector2(1, 1), DPAD, Palette.PANEL_DARK)
+		var lit: Array = []
+		match parts[2]:
+			"dpad": lit = DPAD_ARMS.keys()
+			"dpad_vertical": lit = [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]
+			"dpad_horizontal": lit = [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
+			_: lit = [int(parts[2])]
+		for arm: int in lit:
+			var rect: Rect2i = DPAD_ARMS[arm]
+			canvas.draw_rect(Rect2(at + Vector2(1, 1) + Vector2(rect.position), Vector2(rect.size)), Palette.BRASS_LIGHT)
+		return ROUND_SIZE
+	if parts[2] == "stick":
+		_pixels(canvas, at, ROUND, Palette.PANEL_LIGHT)
+		_pixels(canvas, at + Vector2(2, 2), STICK, Palette.PANEL_DARK)
+		canvas.draw_rect(Rect2(at + Vector2(5, 5), Vector2(2, 2)), Palette.BRASS_LIGHT)
+		return ROUND_SIZE
+	var button := int(parts[2])
+	if not _round(button):
+		return key_cap(canvas, at, InputActions.button_name(button, family))
+	_pixels(canvas, at, ROUND, _face_color(family, button))
+	_pixels(canvas, at, ROUND_INSIDE, Palette.PANEL_DARK)
+	if family == "playstation":
+		_pixels(canvas, at + Vector2(3, 3), SHAPES[button], _face_color(family, button))
+	else:
+		var letter := InputActions.button_name(button, family)
+		PixelFont.draw(canvas, at + Vector2(floorf((ROUND_SIZE - PixelFont.width(letter)) / 2.0), 1), letter, Palette.OFF_WHITE)
+	return ROUND_SIZE
 
 
 ## A line of key caps and what they do: ["R", "rerolls", "Tab", "reads"], laid out from a point.
@@ -114,7 +211,7 @@ static func key_line(canvas: CanvasItem, at: Vector2, pairs: Array[String]) -> f
 static func key_line_width(pairs: Array[String]) -> float:
 	var width := 0.0
 	for index in range(0, pairs.size(), 2):
-		width += PixelFont.width(pairs[index]) + 6 + 3 + PixelFont.width(pairs[index + 1]) + 10
+		width += cap_width(pairs[index]) + 3 + PixelFont.width(pairs[index + 1]) + 10
 	return width - 10
 
 

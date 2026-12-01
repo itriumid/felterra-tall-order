@@ -729,24 +729,46 @@ raising the odds.
 
 Your left hand never leaves movement.
 
-| Key | Action |
-|---|---|
-| W A S D | Move |
-| Space | Dodge |
-| 1, 2, 3 | Pick from the oldest offer you're holding |
-| Tab (hold) | Read held offers in full, without stopping anything |
-| R | Reroll the offer, if you have rerolls |
-| X with 1, 2 or 3 | Banish that choice for the rest of the run |
-| Enter | Go again, once a run has ended |
-| Escape | Pause menu |
+| Key | Gamepad | Action |
+|---|---|---|
+| W A S D | Left stick | Move |
+| Space | South (A, ✕) | Dodge |
+| 1, 2, 3 | Left bumper, D-pad up, right bumper | Pick from the oldest offer you're holding |
+| Tab (hold) | View, Create or − (hold) | Read held offers in full, without stopping anything |
+| R | D-pad down | Reroll the offer, if you have rerolls |
+| X with 1, 2 or 3 | East (B, ○) with a pick | Banish that choice for the rest of the run |
+| G, T, I, B | North, west, left stick in, none | Change gear, change aim, gear and stats, blood on or off |
+| Enter | South | Choose, and go again once a run has ended |
+| Escape | Start, or east in a menu | Pause menu, and back |
 
 Held offers sit along the bottom of the screen as three short cards (the key, the rarity, a
 picture, the name and its first line), kept low so the horde coming from below stays in sight;
 holding Tab stands them up in full, with what each means. More held than the one showing are
-counted beside the keys. Everything can
-be rebound; controllers get the same layout on face buttons and bumpers. The mouse isn't
-used, so its pointer is put away, and shows for two seconds whenever the mouse is moved, to be
-found and taken elsewhere.
+counted beside the keys. The mouse isn't used, so its pointer is put away, and shows for two
+seconds whenever the mouse is moved, to be found and taken elsewhere.
+
+- **Everything a player does can be rebound**, at Settings, Keys and buttons: one key and one
+  gamepad button for each, chosen by pressing it. A key or button something else has swaps with
+  it, so nothing is left with none or given two. The menus keep their own whatever's bound: the
+  arrows, Enter and Escape, and on a gamepad the D-pad, the south button, the east one and Start,
+  so no binding can lock anybody out of the page that fixes it. On a gamepad, walking is always
+  the left stick. Keys are named as the keyboard in use prints them (the key QWERTY calls W is Z
+  on AZERTY), and the bindings are kept with the settings.
+- **Every prompt shows what's in the player's hands**, keys or buttons, switching the moment
+  the other is touched. A gamepad's buttons are drawn the way it prints them, by where they sit:
+  Xbox's ringed letters (which a Steam Deck, a ROG Ally, a Legion Go and most others copy),
+  PlayStation's shapes in their colors, or Nintendo's letters, the other way round. Which is
+  worked out from the gamepad's name; Settings, Button prompts, says it outright when a pad
+  calls itself something generic.
+- **The rest is the player's to set** under Controls: the stick's dead zone (5% to 50%, for a
+  worn stick that drifts); rumble, 0 to 10; and reading the cards and banishing, each held down
+  or pressed on and off, which is easier on a handheld's buttons. Rumble, like sound, comes from
+  what the simulation did, never a timer: a hit taken, being downed, a foot, a log, jaws or a
+  blast landing close by, a machine broken or an area freed; an ally feels it on their own pad.
+- **Handhelds are first-class.** The first launch on one (a Steam Deck says so; anything else is
+  a screen under nine inches across) starts in full screen. A 16:10 screen shows the same pixels
+  at the same size, with a little more of the world above and below. Typing a room's code on a
+  gamepad is a grid of letters on the join page, so no keyboard is ever needed.
 
 ## Playing together
 
