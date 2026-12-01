@@ -353,7 +353,7 @@ static func words(action: String) -> String:
 		"menu_choose": return button_name(JOY_BUTTON_A, family)
 		"menu_back": return button_name(JOY_BUTTON_B, family)
 	var button: int = buttons.get(action, -1)
-	return button_name(button, family) if button >= 0 else ""
+	return button_name(button, family) if button >= 0 else "no button"
 
 
 ## A key by where it sits, named as the keyboard in use prints it: the key a QWERTY board calls W

@@ -1206,7 +1206,7 @@ func _held_lines() -> Array[String]:
 	if lines.is_empty():
 		lines.append("None yet")
 	else:
-		lines[-1] = "Played in action, with 1, 2 and 3"
+		lines[-1] = "Played in action, with %s, %s and %s" % [InputActions.words("pick_1"), InputActions.words("pick_2"), InputActions.words("pick_3")]
 	return lines
 
 
