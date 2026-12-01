@@ -2212,6 +2212,11 @@ func _just_hit(position: Vector2) -> bool:
 	return _hit_spots.has(_spot_of(position))
 
 
+## What happening to a cat bleeds: a saw or the Great Tiger's claws catching them, or going down.
+## Bites bleed whoever's bitten.
+const CAT_HURT: Array[String] = ["saw", "claws", "downed"]
+
+
 ## Each hit throws droplets out along it and up. They fall under gravity and stain the ground
 ## where they land; stains dry, and in time are gone. With blood off, the same hits throw up
 ## dust and fur, which leave nothing.
@@ -2420,9 +2425,10 @@ func _bleed(delta: float) -> void:
 					"stains": false,
 				})
 			continue
-		# Only a hit bleeds: one that did damage, a bite, or a cat caught by a saw. The rest is the
-		# fight going on (a call, a fire set, a boss arriving, a ledger opened), and throws nothing.
-		if not (event.has("damage") or event.by == "bite" or event.get("kind", "") == "cat"):
+		# Only a hit bleeds: one that did damage, a bite, or a cat caught by a saw or the Great
+		# Tiger's claws, or going down. The rest is the fight going on (a call, a fire set, a boss
+		# arriving, a ledger opened, a roll starting), and throws nothing.
+		if not (event.has("damage") or event.by == "bite" or (event.get("kind", "") == "cat" and event.by in CAT_HURT)):
 			continue
 		var count := 6 if event.killed else 3
 		for index in count:
