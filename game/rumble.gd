@@ -39,7 +39,7 @@ func feel(arena: Arena, events: Array[Dictionary], device_of: Callable) -> void:
 			var nearest := arena.nearest_cat(event.position)
 			if nearest != null:
 				shake(device_of.call(nearest.player), "downed")
-		elif by == "liberated" or (event.get("kind", "") == "machine" and event.get("killed", false)):
+		elif by in ["liberated", "chairman_down"] or (event.get("kind", "") == "machine" and event.get("killed", false)):
 			for cat in arena.cats:
 				shake(device_of.call(cat.player), "broken")
 		elif by in HEAVY:
