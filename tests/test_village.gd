@@ -319,3 +319,18 @@ func test_jogiboy_goes_round_a_house_to_follow() -> void:
 		map.cat.steering = Vector2.RIGHT if step < 60 * 2 else Vector2.ZERO
 		map.step(Arena.STEP)
 	check(map.cat.body.position.distance_to(map.jogi.body.position) < 1.6, "Jogiboy never got round the longhouse: he's %.1f m off, at %s" % [map.cat.body.position.distance_to(map.jogi.body.position), map.jogi.body.position])
+
+
+func test_everything_told_comes_back_from_the_file() -> void:
+	var path := "user://test_village_told.cfg"
+	var village := Village.new()
+	village.told = Village.known_told()
+	check(village.save(path), "couldn't save")
+	var loaded := Village.new()
+	loaded.load_from(path)
+	for told in Village.known_told():
+		check(told in loaded.told, "'%s' was told, and forgotten on loading" % told)
+	check(("grove:" + (Areas.GROVES[0].id as String)) in loaded.told, "a grove's first line was forgotten on loading")
+	check(Village.CREW_SMELLED in loaded.told, "Jogiboy smelling the plantation was forgotten on loading")
+	DirAccess.remove_absolute(path)
+

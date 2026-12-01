@@ -875,21 +875,7 @@ func load_from(path := PATH) -> void:
 	if coat == "orange" and not had_his_coat:
 		coat = "tompel"
 	_names(file, "liberated", liberated, Areas.ids())
-	var known_scenes: Array = []
-	for id in Areas.ids():
-		known_scenes.append("intro:" + id)
-		known_scenes.append("outro:" + id)
-		known_scenes.append("send_off:" + id)
-		known_scenes.append("teach:" + id)
-		for mutation in Areas.teaches(id):
-			known_scenes.append(LEARN + mutation)
-	known_scenes.append(PACK_TAUGHT)
-	known_scenes.append(FIVE_WORDS)
-	known_scenes.append(SIGN_UP)
-	known_scenes.append(SIGN_LATER)
-	known_scenes.append(CHAIRMAN_CAUGHT)
-	known_scenes.append(CHAIRMAN)
-	_names(file, "told", told, known_scenes)
+	_names(file, "told", told, known_told())
 	_names(file, "sayings", sayings, Lore.SAYINGS.map(func(saying: Dictionary) -> String: return saying.title))
 	_names(file, "papers", papers, Areas.ids())
 	_names(file, "papers_read", papers_read, papers)
@@ -915,7 +901,7 @@ func load_from(path := PATH) -> void:
 		for each: Variant in saved_tidings:
 			if each is Dictionary and each.get("at") is String and each.get("title") is String and each.get("text") is String:
 				var tiding: Dictionary = {"at": each.at, "title": each.title, "text": each.text}
-				if each.get("teaches") is String and each.teaches in known_scenes:
+				if each.get("teaches") is String and each.teaches in known_told():
 					tiding.teaches = each.teaches
 				tidings.append(tiding)
 	# A village from before lessons were heard one by one: what its freed areas taught on the walk
@@ -948,6 +934,21 @@ func load_from(path := PATH) -> void:
 static func _count(file: ConfigFile, key: String) -> int:
 	var saved: Variant = file.get_value("village", key, 0)
 	return maxi(saved, 0) if saved is int else 0
+
+
+## Everything the village can keep as told, so a file only brings back what's there to tell: each
+## area's scenes and lessons, each kind of grove's first line, and the story's one-off moments.
+## Something told that isn't here is dropped on loading, and told again.
+static func known_told() -> Array[String]:
+	var known: Array[String] = []
+	for id in Areas.ids():
+		known.append_array(["intro:" + id, "outro:" + id, "send_off:" + id, "teach:" + id])
+		for mutation in Areas.teaches(id):
+			known.append(LEARN + mutation)
+	for grove: Dictionary in Areas.GROVES:
+		known.append("grove:" + grove.id)
+	known.append_array([PACK_TAUGHT, FIVE_WORDS, SIGN_UP, SIGN_LATER, CHAIRMAN_CAUGHT, CHAIRMAN, CREW_SMELLED])
+	return known
 
 
 ## A list of names from the file, keeping only the ones there are.
