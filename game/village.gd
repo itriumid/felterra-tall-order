@@ -212,7 +212,9 @@ var papers_read: Array[String] = []
 var sayings: Array[String] = []
 const FIVE_WORDS := "papers:five_words"
 const SIGN_UP := "written:airstrip"
-## The Chairman of the Free Float, brought home beaten from a grove, has told it all.
+## The Chairman of the Free Float beaten in a grove, kept as soon as the run ends; and, once he's
+## been brought home, his story told.
+const CHAIRMAN_CAUGHT := "free_float:caught"
 const CHAIRMAN := "free_float:chairman"
 const SIGN_LATER := "written:later"
 ## The spirits' gift: offerings brought home from the groves, the cub's rank at the shrine (none
@@ -881,6 +883,7 @@ func load_from(path := PATH) -> void:
 	known_scenes.append(FIVE_WORDS)
 	known_scenes.append(SIGN_UP)
 	known_scenes.append(SIGN_LATER)
+	known_scenes.append(CHAIRMAN_CAUGHT)
 	known_scenes.append(CHAIRMAN)
 	_names(file, "told", told, known_scenes)
 	_names(file, "sayings", sayings, Lore.SAYINGS.map(func(saying: Dictionary) -> String: return saying.title))

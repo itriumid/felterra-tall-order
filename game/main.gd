@@ -350,9 +350,8 @@ var _dev_grove := false
 ## home was a grove's, for the walk in.
 var _dev_cub := ""
 var _cleansed := false
-## Whether the last run home brought the Chairman of the Free Float with it, beaten; and, for
-## trying him out, --chairman: a grove cleansed at once, and him out of the trees straight after.
-var _chairman_home := false
+## For trying out the Chairman of the Free Float, --chairman: a grove cleansed at once, and him out
+## of the trees straight after.
 var _dev_chairman := false
 ## How many of Jogiboy's barks, and of his words about the news, have been heard.
 var _barks_heard := 0
@@ -980,11 +979,10 @@ func _arrive(from_the_forest: bool) -> void:
 			village.told.append(Village.SIGN_LATER)
 		# Home with the Chairman of the Free Float, beaten: the one who did the burning, in his own
 		# words.
-		if _chairman_home and not Village.CHAIRMAN in village.told:
+		if Village.CHAIRMAN_CAUGHT in village.told and not Village.CHAIRMAN in village.told:
 			lines.append_array(Areas.CHAIRMAN_LINES)
 			village.told.append(Village.CHAIRMAN)
 			_keep_village()
-		_chairman_home = false
 		# Home from the first grove, the Great Tiger is at the shrine, with the spirits' gift.
 		if _cleansed and village.give_cub():
 			lines.append_array(GIFT_LINES)
@@ -1916,7 +1914,7 @@ func _set_up_run(run_kind: String) -> void:
 		if run_kind == "endless" and village.truce():
 			arena.begin_grove(fresh)
 			arena.keepers_heard = Arena.heard_for(village.groves_cleansed)
-			arena.chairman_due = not Village.CHAIRMAN in village.told
+			arena.chairman_due = not Village.CHAIRMAN_CAUGHT in village.told
 			var grove := Areas.grove(fresh)
 			if not _placed:
 				cat.body.position = grove.start
@@ -2208,6 +2206,10 @@ func _from_the_village() -> void:
 ## What he's rescued and picked up goes home to the village, and the village is kept.
 func _bring_home() -> void:
 	village.bring_home(arena)
+	# The Chairman beaten is kept with the run, even if he leaves the game from the summary: his
+	# story waits for the next walk home.
+	if arena.chairman_beaten and not Village.CHAIRMAN_CAUGHT in village.told:
+		village.told.append(Village.CHAIRMAN_CAUGHT)
 	# The goal done stays done, even if the boss still stands.
 	if arena.goal_done and _run_kind in Areas.ids() and not _run_kind in village.liberated and not _run_kind in village.goals_done:
 		village.goals_done.append(_run_kind)
@@ -2221,7 +2223,6 @@ func _go_home() -> void:
 	_note("home to the village")
 	_spirits_withdrew = _run_kind == "siege" and not arena.liberated
 	_cleansed = arena.grove
-	_chairman_home = arena.chairman_beaten
 	_enter_village(Vector2(0.5, VillageMap.RETURN_WEST.y) if _went_west else Vector2(VillageMap.SIZE.x - 0.5, VillageMap.RETURN_SPOT.y))
 	_arrive(false)
 

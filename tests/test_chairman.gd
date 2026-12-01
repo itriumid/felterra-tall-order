@@ -89,3 +89,15 @@ func test_counting_his_money_he_stands_still_and_hits_land_double() -> void:
 	check(is_equal_approx(whole - counting.health, 20.0), "a hit on him counting didn't land double")
 	_steps(arena, int(60 * Creature.KINDS.chairman.counts_for))
 	check(counting.state == Creature.State.RUNNING, "he never stopped counting")
+
+
+func test_beating_him_is_kept_across_saves_until_his_story_is_told() -> void:
+	var path := "user://test_chairman_village.cfg"
+	var village := Village.new()
+	village.told.append(Village.CHAIRMAN_CAUGHT)
+	check(village.save(path), "couldn't save")
+	var loaded := Village.new()
+	loaded.load_from(path)
+	check(Village.CHAIRMAN_CAUGHT in loaded.told, "the Chairman beaten was lost on loading")
+	check(not Village.CHAIRMAN in loaded.told, "his story was taken as told before it was")
+	DirAccess.remove_absolute(path)
