@@ -2408,6 +2408,18 @@ func _bleed(delta: float) -> void:
 					"color": Palette.SMOKE if index % 3 else Palette.MUD_LIGHT, "stains": false,
 				})
 			continue
+		if event.get("kind", "") == "structure" or event.by == "structure_down":
+			# What the goal asks him to break bleeds nothing: a crate or a saw's bench throws
+			# splinters, a generator or a fuel drum sparks, a handful at a hit and a burst as it goes.
+			var steel: bool = event.get("structure", event.get("kind", "")) in ["generator", "fuel"]
+			for index in 16 if event.by == "structure_down" else 4:
+				_droplets.append({
+					"position": event.position, "height": maxf(event.height, 0.1), "rise": randf_range(0.6, 1.8),
+					"velocity": -event.direction * randf_range(0.3, 0.9) + Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6)),
+					"color": (Palette.SPARK if index % 2 else Palette.STEEL_LIGHT) if steel else (Palette.BARK_LIGHT if index % 2 else Palette.SMOKE),
+					"stains": false,
+				})
+			continue
 		# Only a hit bleeds: one that did damage, a bite, or a cat caught by a saw. The rest is the
 		# fight going on (a call, a fire set, a boss arriving, a ledger opened), and throws nothing.
 		if not (event.has("damage") or event.by == "bite" or event.get("kind", "") == "cat"):

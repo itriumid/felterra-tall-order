@@ -1393,7 +1393,7 @@ func strike(target: Object, damage: float, direction: Vector2, knock: float, lif
 		var broke := minf(damage, structure.health)
 		structure.health -= damage
 		_tally(attacker, credit, broke, false)
-		events.append({"position": structure.body.position, "height": structure.body.tall * 0.6, "direction": direction, "killed": not structure.alive(), "by": by, "giant": true, "kind": "structure", "damage": broke, "tier": tier, "ours": attacker != null, "source": credit})
+		events.append({"position": structure.body.position, "height": structure.body.tall * 0.6, "direction": direction, "killed": not structure.alive(), "by": by, "giant": true, "kind": "structure", "structure": structure.kind, "damage": broke, "tier": tier, "ours": attacker != null, "source": credit})
 		if not structure.alive():
 			structure.broken(self)
 			drop_salvage(structure.body.position, 2)
