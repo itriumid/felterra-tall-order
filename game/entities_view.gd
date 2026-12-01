@@ -385,9 +385,12 @@ func _draw_all() -> void:
 			_draw_afflictions(thing, 0.4, false, 6)
 		elif thing is Creature:
 			# Tripped, it's down on its side, drawn as the fallen are until it's up.
-			if thing.kind == "rat_baron":
-				var texture := Sprites.lit(Sprites.RAT_BARON[_frame(thing, RAT_STRIDE * 2.0) % 2], thing.body.velocity.x < 0.0, thing.tripped())
-				var feet := Sprites.RAT_BARON_FEET
+			if thing.kind in ["rat_baron", "chairman"]:
+				var chairman: bool = thing.kind == "chairman"
+				var art: String = (Sprites.CHAIRMAN_COUNTING if thing.state == Creature.State.COUNTING else Sprites.CHAIRMAN[_frame(thing, RAT_STRIDE * 2.0) % 2]) if chairman \
+					else Sprites.RAT_BARON[_frame(thing, RAT_STRIDE * 2.0) % 2]
+				var texture := Sprites.lit(art, thing.body.velocity.x < 0.0, thing.tripped())
+				var feet := Sprites.CHAIRMAN_FEET if chairman else Sprites.RAT_BARON_FEET
 				if thing.body.velocity.x < 0.0:
 					feet.x = texture.get_width() - 1 - feet.x
 				draw_texture(texture, World.to_screen(thing.body.position, thing.body.height) - feet)
@@ -1670,6 +1673,9 @@ func _draw_lying(body: Body) -> void:
 	if body.kind == "rat_baron":
 		var texture := Sprites.lit(Sprites.RAT_BARON[0], false, true)
 		draw_texture(texture, World.to_screen(body.position, body.height) - Sprites.RAT_BARON_FEET)
+	elif body.kind == "chairman":
+		var texture := Sprites.lit(Sprites.CHAIRMAN_COUNTING, false, true)
+		draw_texture(texture, World.to_screen(body.position, body.height) - Sprites.CHAIRMAN_FEET)
 	elif body.kind == "dog":
 		_draw_dog(body, 1, true, false)
 	else:

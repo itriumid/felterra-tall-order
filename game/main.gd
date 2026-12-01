@@ -19,7 +19,7 @@ extends Node
 ## on the way (--boss-hurt=<share> with that share of its health
 ## left, marked by what he starts with; --boss-down-after=<seconds> to see it go down; --watch-boss
 ## to keep the camera on it); --grove starts Endless as cleansing, in a corrupted
-## grove; --cub=<element>[:<rank>] gives the cub, and in a grove it's at his heel (with --village,
+## grove; --chairman, a grove cleansed at once with the Chairman of the Free Float straight after; --cub=<element>[:<rank>] gives the cub, and in a grove it's at his heel (with --village,
 ## it's at the shrine); --offerings=<count> gives that many to spend there; --seed=<number> lays out
 ## an Endless clearing or grove from that seed, the same every time; --horde-kind=<kind> makes the --horde that kind (wisp, tuyul, pocong, sapling, monkey);
 ## --villagers=<count> puts that many rescued cats in it, for this run only; --restored=<all, or
@@ -323,6 +323,10 @@ var _dev_grove := false
 ## home was a grove's, for the walk in.
 var _dev_cub := ""
 var _cleansed := false
+## Whether the last run home brought the Chairman of the Free Float with it, beaten; and, for
+## trying him out, --chairman: a grove cleansed at once, and him out of the trees straight after.
+var _chairman_home := false
+var _dev_chairman := false
 ## How many of Jogiboy's barks, and of his words about the news, have been heard.
 var _barks_heard := 0
 var _moments_heard := 0
@@ -515,6 +519,9 @@ func _ready() -> void:
 			_dev_area = argument.trim_prefix("--area=")
 		elif argument == "--grove":
 			_dev_grove = true
+		elif argument == "--chairman":
+			_dev_grove = true
+			_dev_chairman = true
 		elif argument.begins_with("--cub="):
 			_dev_cub = argument.trim_prefix("--cub=")
 			_dev_grove = true
@@ -663,6 +670,12 @@ func _ready() -> void:
 			if not village.truce():
 				village.liberated.append("siege")
 			_set_up_run("endless")
+			if _dev_chairman:
+				arena.chairman_due = true
+				arena.chairman_after = 1.0
+				for drain in arena.drains:
+					drain.dammed = 1.0
+					drain.done = true
 		elif not _dev_host:
 			# Endless's clearing as a run has it: its own shape, from --seed if given.
 			_set_up_run("endless")
@@ -925,6 +938,13 @@ func _arrive(from_the_forest: bool) -> void:
 		if Village.FIVE_WORDS in village.told and "airstrip" in village.liberated and not Village.SIGN_UP in village.told and not Village.SIGN_LATER in village.told:
 			lines.append_array(Areas.SIGN_LATER)
 			village.told.append(Village.SIGN_LATER)
+		# Home with the Chairman of the Free Float, beaten: the one who did the burning, in his own
+		# words.
+		if _chairman_home and not Village.CHAIRMAN in village.told:
+			lines.append_array(Areas.CHAIRMAN_LINES)
+			village.told.append(Village.CHAIRMAN)
+			_keep_village()
+		_chairman_home = false
 		# Home from the first grove, the Great Tiger is at the shrine, with the spirits' gift.
 		if _cleansed and village.give_cub():
 			lines.append_array(GIFT_LINES)
@@ -1413,6 +1433,8 @@ func _chapters() -> Array[Dictionary]:
 		chapters.append({"name": "What their papers said", "lines": said})
 	if Village.SIGN_LATER in village.told:
 		chapters.append({"name": "The sign", "lines": Areas.SIGN_LATER})
+	if Village.CHAIRMAN in village.told:
+		chapters.append({"name": "The Chairman of the Free Float", "lines": Areas.CHAIRMAN_LINES})
 	if chapters.is_empty():
 		chapters.append({"name": "Nothing written yet", "lines": ["The pages are empty. Go and find out what's wrong."]})
 	return chapters
@@ -1852,6 +1874,7 @@ func _set_up_run(run_kind: String) -> void:
 		if run_kind == "endless" and village.truce():
 			arena.begin_grove(fresh)
 			arena.keepers_heard = Arena.heard_for(village.groves_cleansed)
+			arena.chairman_due = not Village.CHAIRMAN in village.told
 			var grove := Areas.grove(fresh)
 			if not _placed:
 				cat.body.position = grove.start
@@ -2156,6 +2179,7 @@ func _go_home() -> void:
 	_note("home to the village")
 	_spirits_withdrew = _run_kind == "siege" and not arena.liberated
 	_cleansed = arena.grove
+	_chairman_home = arena.chairman_beaten
 	_enter_village(Vector2(0.5, VillageMap.RETURN_WEST.y) if _went_west else Vector2(VillageMap.SIZE.x - 0.5, VillageMap.RETURN_SPOT.y))
 	_arrive(false)
 

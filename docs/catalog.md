@@ -64,6 +64,7 @@ Machines.
 | Name | Status | What it does |
 |---|---|---|
 | **Rat Baron** | Built | The village's edge: a rat as big as a dog, a bottle cap for a crown, calling rats in around it |
+| **The Chairman** | Built | The Free Float's own boss, in a collar and a red tie: once, in a grove just cleansed, until he's beaten. Runs with a torch in his teeth, laying fire behind him that burns cats and never rats, and calls torchbearers in; now and then he stops to count his money, ledger out, and hits land double. Beaten, he's carried home in a cage and tells how the burning works |
 | **Log loader** | Built | The logged clearing: lifts a log overhead and throws it where he stands, its shadow the warning; reaching back to its pile, its grapple's joint is open |
 | **Feller buncher** | Built | Grabs and cuts trees in one bite. Crawls on its tracks, crushing the horde while they turn; swings its boom out over him (the head's shadow is the warning), and bites. After a bite the head sits on the ground, its hydraulic joint exposed for double damage; its steel shrugs off most of a hit elsewhere. Five minutes in |
 | **Bulldozer** | Built | The company's offices: raises its blade, then rams forward, shoving everything in front of it. Its engine at the back is the weak point: get behind it |

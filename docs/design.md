@@ -521,6 +521,17 @@ on: fire and oil, or crewmates who can be downed.
     torchbearers, whose fires burn cats and never rats; foremen calling peons in; the tuyul; in
     time a Baron of the Free Float, demoted to the groves ("I've been reclassified!"); and Green
     Promise Plantations' planters, in clean green shirts, come to put oil palm in the ash.
+  - **The Chairman of the Free Float** is the story's last fight, and the one who did the burning.
+    Forty seconds after a grove's cleansed, he comes out of the trees ("Who has been damming my
+    drains?"), every grove until he's beaten once: a rat in a collar and a red tie, a lit torch in
+    his teeth. He lays the rats' fire behind him as he runs and calls torchbearers in; every few
+    seconds he stops to count what he's made, ledger out, and hits land double. The run goes on
+    after him. Carried home in one of the company's own cages, he tells it all on the walk in, as
+    pleased with it as a rat can be: wet peat won't burn, so the rats dig; burned land is idle
+    land; the Agency stamps it, Green Promise plants it, and the Free Float is paid for the
+    digging and again for the land, with pipe the timber company brought up. The palm trees
+    Tompel walked past on the river road were where it all went. Nobody looks down that far, he
+    says; Tompel says they do, and opens the cage: the cats keep nobody in cages.
   - **At home:** a grove gives an offering for each minute lasted in it, and three more cleansed.
     The village counts the groves given back, and the Great Tiger has a word at the shrine each
     time on how the forest's edge is holding. The first time Green Promise's crew came, Jogiboy

@@ -187,6 +187,13 @@ const KEEPERS_HEARD_EACH := 0.1
 const KEEPERS_HEARD_MOST := 0.3
 ## Whether Green Promise's crew came into this grove: Jogiboy will smell it on him, at home.
 var crew_came := false
+## The Chairman of the Free Float comes to a grove once it's cleansed, until he's beaten once: the
+## village says whether he's due. Beaten, he's carried home in a cage, and tells it all.
+var chairman_due := false
+var chairman_beaten := false
+## How long after the grove's cleansed he comes: time to see the paid ones come harder first.
+const CHAIRMAN_AFTER := 40.0
+var chairman_after := CHAIRMAN_AFTER
 const DRAINS := 3
 const DAM_REACH := 0.9
 const DAM_TIME := 4.0
@@ -420,6 +427,7 @@ func step() -> void:
 	_drift_smoke()
 	_fight_fires()
 	_pursue_goal()
+	_pursue_chairman()
 	_call_when_due()
 	_spawn()
 
@@ -1407,6 +1415,9 @@ func strike(target: Object, damage: float, direction: Vector2, knock: float, lif
 			fireflies.rise(machine.body.position, machine.worth, time)
 			drop_salvage(machine.body.position, SALVAGE.get(machine.kind, 0))
 		return
+	# The Chairman counting his money isn't watching: hits land double.
+	if target is Creature and target.state == Creature.State.COUNTING:
+		damage *= 2.0
 	var dealt: float = minf(damage, target.health)
 	if attacker != null:
 		attacker.rush(dealt)
@@ -2215,6 +2226,8 @@ func _cleanse() -> void:
 	plan = Areas.GROVE_CLEANSED_PLAN
 	_reset_spawning()
 	_call("cleansed", size / 2.0)
+	if chairman_due:
+		boss_in = chairman_after
 
 
 ## The timers for what the plan spawns, set so each first comes when the plan says.
@@ -2275,6 +2288,28 @@ func _pursue_goal() -> void:
 		liberated = true
 		fireflies.call_all()
 		events.append({"position": boss.body.position, "height": 0.0, "direction": Vector2.ZERO, "killed": false, "by": "liberated", "giant": false, "kind": area.id})
+
+
+## In a cleansed grove, the Chairman, if he's due: he comes out of the trees, and once he's down,
+## he's beaten. The run goes on; the story waits for the walk home.
+func _pursue_chairman() -> void:
+	if not grove or not cleansed or not chairman_due or chairman_beaten:
+		return
+	if boss == null:
+		if boss_in <= 0.0:
+			return
+		boss_in -= STEP
+		if boss_in <= 0.0:
+			var gate := edge_point()
+			boss = add_creature(gate, "chairman")
+			events.append({"position": gate, "height": 0.0, "direction": Vector2.ZERO, "killed": false, "by": "boss_arrives", "giant": true, "kind": "chairman"})
+			_call("chairman", gate)
+		return
+	if not (boss as Creature).alive():
+		chairman_beaten = true
+		events.append({"position": boss.body.position, "height": 0.0, "direction": Vector2.ZERO, "killed": false, "by": "chairman_down", "giant": false, "kind": "chairman"})
+		_call("chairman_down", boss.body.position)
+		boss = null
 
 
 func _bring_in_the_boss() -> void:

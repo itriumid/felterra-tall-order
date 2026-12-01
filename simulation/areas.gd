@@ -558,6 +558,35 @@ const GROVE_CALLS: Array[Dictionary] = [
 	{"when": "cleansed", "by": "A Keeper", "text": "...Where are we? Who are you?"},
 	{"when": "crew", "by": "Green Promise's foreman", "human": true},
 	{"when": "baron", "by": "A Baron of the Free Float", "text": "I've been reclassified! Do you know what that does to a career?"},
+	{"when": "chairman", "over": "boss", "by": "The Chairman of the Free Float", "text": "Who has been damming my drains?"},
+	{"when": "chairman_down", "over": "boss", "by": "The Chairman of the Free Float", "text": "This will look terrible in the quarterly report."},
+]
+## Home with the Chairman of the Free Float, beaten in a grove: the one who did the burning, in
+## his own words. The whole of it, at last: the rats dry the peat so it burns, the Agency calls
+## the burned land idle, Green Promise plants it, and the Free Float is paid for the digging and
+## again for the land. The pipe came up from the timber company. The palm trees Tompel walked
+## past were where it all went.
+const CHAIRMAN_LINES: Array = [
+	"We found the Chairman under a fern, out cold, and carried him home in one of the company's own cages.",
+	"He woke up halfway, and talked the rest of the way.",
+	{"by": "chairman", "mood": "neutral", "text": "This is a misunderstanding. I'm a rat of business."},
+	{"by": "Granny Whiskers", "mood": "determined", "text": "Then explain the business."},
+	{"by": "chairman", "mood": "happy", "text": "Wet peat won't burn. So we dig, and it dries, and then it burns."},
+	{"by": "chairman", "mood": "happy", "text": "Burned land is idle land. The Agency stamps it, and Green Promise plants it."},
+	{"by": "chairman", "mood": "neutral", "text": "They pay us for the digging, and again for the land. Everyone's happy."},
+	{"by": "Saffron", "mood": "worried", "text": "The lines at night, going south."},
+	{"by": "chairman", "mood": "happy", "text": "Deliveries. Pipe, mostly. Your timber friends brought it up for us. Very obliging."},
+	{"by": "tompel", "mood": "sad", "text": "The palm trees. All the way to the sea."},
+	{"by": "chairman", "mood": "happy", "text": "Our finest work. You walked right past it, I expect. Everyone does."},
+	{"by": "elder", "mood": "sad", "text": "And the Keepers took the blame."},
+	{"by": "chairman", "mood": "neutral", "text": "Somebody always does. Never the rats. Nobody looks down that far."},
+	{"by": "tompel", "mood": "determined", "text": "We do."},
+	"Tompel opened the cage.",
+	{"by": "elder", "mood": "surprised", "text": "You're letting him go?"},
+	{"by": "tompel", "mood": "neutral", "text": "We don't keep anyone in cages."},
+	{"by": "tompel", "mood": "determined", "text": "Go and tell your board. Every drain you dig, we'll dam."},
+	{"by": "chairman", "mood": "neutral", "text": "I'll take it under advisement."},
+	"He didn't, of course. The Free Float went on digging. So did we, the other way.",
 ]
 ## Going into a grove, the first time each kind is seen: the book's line for it.
 const GROVE_LINES := {

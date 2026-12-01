@@ -13,7 +13,7 @@ const CARD_HELD_HEIGHT := 40.0
 const BOSS_NAMES := {
 	"feller_buncher": "Feller buncher", "log_loader": "Log loader", "logging_truck": "Logging truck",
 	"bulldozer": "Bulldozer", "helicopter": "Helicopter", "rat_baron": "The Rat Baron", "handler": "The Handler",
-	"tiger": "The Great Tiger",
+	"tiger": "The Great Tiger", "chairman": "The Chairman",
 }
 ## How many of a shop's rows show at once, and how many lines its chosen thing's story gets.
 const SHOP_ROWS_SHOWN := 13
@@ -27,7 +27,7 @@ const BUBBLE_WIDTH := 170.0
 var _bubble_top := 4.0
 ## How wide a human's scribbles run in a bubble.
 const SCRIBBLE_WIDTH := 64
-const SPEAKER_NAMES := {"elder": "The Elder", "jogiboy": "Jogiboy", "tompel": "Tompel", "great_tiger": "The Great Tiger"}
+const SPEAKER_NAMES := {"elder": "The Elder", "jogiboy": "Jogiboy", "tompel": "Tompel", "great_tiger": "The Great Tiger", "chairman": "The Chairman"}
 ## Jogiboy, as everyone called him.
 const JOGI := "Jogiboy"
 const AIM_NAMES := {"nearest": "Nearest", "toughest": "Toughest", "crowd": "Crowd"}
