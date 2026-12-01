@@ -101,3 +101,12 @@ func test_beating_him_is_kept_across_saves_until_his_story_is_told() -> void:
 	check(Village.CHAIRMAN_CAUGHT in loaded.told, "the Chairman beaten was lost on loading")
 	check(not Village.CHAIRMAN in loaded.told, "his story was taken as told before it was")
 	DirAccess.remove_absolute(path)
+
+
+func test_a_crew_that_beat_him_takes_it_home_too() -> void:
+	var arena := _grove()
+	arena.chairman_beaten = true
+	var guest := Village.new()
+	guest.take_earnings(Village.earnings_of(arena))
+	check(Village.CHAIRMAN_CAUGHT in guest.told, "a guest's village didn't keep the Chairman beaten")
+	check(not Village.CHAIRMAN in guest.told, "his story was taken as told before the walk home")

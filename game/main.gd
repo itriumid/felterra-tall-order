@@ -2206,10 +2206,6 @@ func _from_the_village() -> void:
 ## What he's rescued and picked up goes home to the village, and the village is kept.
 func _bring_home() -> void:
 	village.bring_home(arena)
-	# The Chairman beaten is kept with the run, even if he leaves the game from the summary: his
-	# story waits for the next walk home.
-	if arena.chairman_beaten and not Village.CHAIRMAN_CAUGHT in village.told:
-		village.told.append(Village.CHAIRMAN_CAUGHT)
 	# The goal done stays done, even if the boss still stands.
 	if arena.goal_done and _run_kind in Areas.ids() and not _run_kind in village.liberated and not _run_kind in village.goals_done:
 		village.goals_done.append(_run_kind)
