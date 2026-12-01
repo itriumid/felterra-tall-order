@@ -91,8 +91,9 @@ fire to put it out, so everyone, the cats' own old tales included, has always bl
 fires; and tonight they find a village of cats in the company's hard hats and vests. The siege is
 a run in the village itself: in their anger the Keepers set the roofs alight, he puts the fires
 out with water from the well, and then the Great Tiger of Cisewu comes, the forest's grandfather.
-Beaten, he lies down and listens. Granny Whiskers says sorry for her grandmother's tales; the
-Elder shows him a tin from the edge, and he knows the smell from every burned grove. Jogiboy
+Beaten, he lies down and listens. Granny Whiskers says sorry for her grandmother's tales, and
+he says sorry for the roofs: tonight it was the Keepers, with the smoke in them, forgetting
+what they're for. The Elder shows him a tin from the edge, and he knows the smell from every burned grove. Jogiboy
 knows it too: it's rat. There's peace after that, and the Great Tiger raises a shrine by the
 gate. Endless goes through it from then on, cleansing groves still sick from the smoke, with the
 Keepers on the cats' side. The village carved his statue by the gate long ago, and it came out
