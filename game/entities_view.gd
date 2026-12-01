@@ -2218,7 +2218,7 @@ func _just_hit(position: Vector2) -> bool:
 func _bleed(delta: float) -> void:
 	_feel_hits(delta)
 	for event in _pending:
-		if event.by in ["lunge", "rev", "cut", "leap", "poison", "fire", "trampled", "crouch", "pounce", "swipe", "roar", "roof_alight", "stolen", "escaped", "bucket", "counting", "chairman_down"]:
+		if event.by in ["lunge", "rev", "cut", "leap", "poison", "fire", "trampled", "crouch", "pounce", "swipe", "roar", "roof_alight", "stolen", "escaped", "bucket"]:
 			continue
 		if event.by in ["smoke", "doused"] or Creature.KINDS.has(event.get("kind", "")) and Creature.KINDS[event.kind].get("spirit", false) and event.by != "bite":
 			# A spirit hit throws embers and ash, never blood; gone, it goes out in a puff. Smoke
@@ -2407,6 +2407,10 @@ func _bleed(delta: float) -> void:
 					"velocity": Vector2.from_angle(randf() * TAU) * randf_range(0.5, 2.0),
 					"color": Palette.SMOKE if index % 3 else Palette.MUD_LIGHT, "stains": false,
 				})
+			continue
+		# Only a hit bleeds: one that did damage, a bite, or a cat caught by a saw. The rest is the
+		# fight going on (a call, a fire set, a boss arriving, a ledger opened), and throws nothing.
+		if not (event.has("damage") or event.by == "bite" or event.get("kind", "") == "cat"):
 			continue
 		var count := 6 if event.killed else 3
 		for index in count:
