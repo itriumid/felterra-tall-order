@@ -504,7 +504,7 @@ const LIST: Array[Dictionary] = [
 			{"by": "tompel", "mood": "determined", "text": "They weren't nesting. The ground at the edge was warm after the rain. They were drying it out."},
 			{"by": "Saffron", "mood": "worried", "text": "The lines at night, going south. I told you."},
 			{"by": "Skipper", "mood": "neutral", "text": "With pipe."},
-			{"by": "tompel", "mood": "determined", "text": "Drainage pipe, for a partner in the south. Dry peat burns. And burned land..."},
+			{"by": "tompel", "mood": "determined", "text": "Pipe to drain it, going south. Dry peat burns. And burned land..."},
 			{"by": "Granny Whiskers", "mood": "worried", "text": "...is idle land. It was on every map in their cabins."},
 			{"by": "tompel", "mood": "sad", "text": "And then it's palm trees, all the way to the sea. I walked right past it."},
 			{"by": "elder", "mood": "neutral", "text": "Three months, and you said you'd brought home nothing."},
