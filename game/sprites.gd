@@ -1028,6 +1028,9 @@ static func all_art() -> Dictionary:
 	art["kite"] = KITE
 	for frame in RAT_BARON.size():
 		art["rat_baron_%d" % frame] = RAT_BARON[frame]
+	for frame in CHAIRMAN.size():
+		art["chairman_%d" % frame] = CHAIRMAN[frame]
+	art["chairman_counting"] = CHAIRMAN_COUNTING
 	for structure: String in STRUCTURES:
 		art["structure_" + structure] = STRUCTURES[structure]
 	art["radio"] = RADIO
@@ -2550,6 +2553,53 @@ ttkkRRRRRRRRRRRRRRRRRRp
 """,
 ]
 const RAT_BARON_FEET := Vector2(11, 10)
+## The Chairman of the Free Float: a Baron's build, in a white collar and a red tie, a lit torch in
+## his teeth as he runs; and sat still, counting, his ledger open in front of his nose.
+const CHAIRMAN: Array[String] = [
+	"""
+..........................x
+.........................xH
+.........................Hx
+.........................xx
+........kkkkkkkkqRk......b.
+.....kkkqqqqqqwwRRRkk...b..
+...kkqqqqqqqqqwwRRRkRk.b...
+ttkkRRRRRRRRRRwcRRRRRRp....
+.ttkRRRRRRRRRRwccRRRRk.....
+...krrrrrrrrrrwcrrrrrk.....
+...krrrrrrrrrrrrrrrrk......
+....kk.kk.....kk.kk........
+""",
+	"""
+..........................x
+.........................xH
+.........................Hx
+.........................xx
+........kkkkkkkkqRk......b.
+.....kkkqqqqqqwwRRRkk...b..
+...kkqqqqqqqqqwwRRRkRk.b...
+ttkkRRRRRRRRRRwcRRRRRRp....
+.ttkRRRRRRRRRRwccRRRRk.....
+...krrrrrrrrrrwcrrrrrk.....
+...krrrrrrrrrrrrrrrrk......
+......kk.kk.kk.kk..........
+""",
+]
+const CHAIRMAN_COUNTING := """
+...........................
+...........................
+...........................
+...........................
+........kkkkkkkkqRk...kkkkk
+.....kkkqqqqqqwwRRRkk.kwwwk
+...kkqqqqqqqqqwwRRRkRkkccwk
+ttkkRRRRRRRRRRwcRRRRRRkdwdk
+.ttkRRRRRRRRRRwccRRRRkkwdwk
+...krrrrrrrrrrwcrrrrrkkkkkk
+...krrrrrrrrrrrrrrrrk......
+....kk.kk.....kk.kk........
+"""
+const CHAIRMAN_FEET := Vector2(11, 11)
 ## What an area's goal asks him to break: a supply crate split open, rats nesting in it; a saw's
 ## bench (its blade drawn spinning over it); a generator; a fuel drum.
 const NEST := """

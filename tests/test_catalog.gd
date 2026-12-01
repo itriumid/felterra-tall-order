@@ -7,7 +7,7 @@ const CATALOG := "res://docs/catalog.md"
 const CREATURE_NAMES := {
 	"rat": "Rat", "dog": "Guard dog", "rat_baron": "Rat Baron", "wisp": "Ember wisp", "tuyul": "Tuyul",
 	"sapling": "Charred sapling", "monkey": "Smoke monkey", "pocong": "Pocong",
-	"torchbearer": "Torchbearer", "foreman": "Rat foreman",
+	"torchbearer": "Torchbearer", "foreman": "Rat foreman", "chairman": "The Chairman",
 }
 const GIANT_NAMES := {"worker": "Worker", "chainsaw": "Chainsaw worker", "handler": "Handler", "planter": "Planter"}
 const MACHINE_NAMES := {

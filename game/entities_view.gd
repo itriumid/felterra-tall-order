@@ -385,9 +385,12 @@ func _draw_all() -> void:
 			_draw_afflictions(thing, 0.4, false, 6)
 		elif thing is Creature:
 			# Tripped, it's down on its side, drawn as the fallen are until it's up.
-			if thing.kind == "rat_baron":
-				var texture := Sprites.lit(Sprites.RAT_BARON[_frame(thing, RAT_STRIDE * 2.0) % 2], thing.body.velocity.x < 0.0, thing.tripped())
-				var feet := Sprites.RAT_BARON_FEET
+			if thing.kind in ["rat_baron", "chairman"]:
+				var chairman: bool = thing.kind == "chairman"
+				var art: String = (Sprites.CHAIRMAN_COUNTING if thing.state == Creature.State.COUNTING else Sprites.CHAIRMAN[_frame(thing, RAT_STRIDE * 2.0) % 2]) if chairman \
+					else Sprites.RAT_BARON[_frame(thing, RAT_STRIDE * 2.0) % 2]
+				var texture := Sprites.lit(art, thing.body.velocity.x < 0.0, thing.tripped())
+				var feet := Sprites.CHAIRMAN_FEET if chairman else Sprites.RAT_BARON_FEET
 				if thing.body.velocity.x < 0.0:
 					feet.x = texture.get_width() - 1 - feet.x
 				draw_texture(texture, World.to_screen(thing.body.position, thing.body.height) - feet)
@@ -1670,6 +1673,9 @@ func _draw_lying(body: Body) -> void:
 	if body.kind == "rat_baron":
 		var texture := Sprites.lit(Sprites.RAT_BARON[0], false, true)
 		draw_texture(texture, World.to_screen(body.position, body.height) - Sprites.RAT_BARON_FEET)
+	elif body.kind == "chairman":
+		var texture := Sprites.lit(Sprites.CHAIRMAN_COUNTING, false, true)
+		draw_texture(texture, World.to_screen(body.position, body.height) - Sprites.CHAIRMAN_FEET)
 	elif body.kind == "dog":
 		_draw_dog(body, 1, true, false)
 	else:
@@ -2206,6 +2212,11 @@ func _just_hit(position: Vector2) -> bool:
 	return _hit_spots.has(_spot_of(position))
 
 
+## What happening to a cat bleeds: a saw or the Great Tiger's claws catching them, or going down.
+## Bites bleed whoever's bitten.
+const CAT_HURT: Array[String] = ["saw", "claws", "downed"]
+
+
 ## Each hit throws droplets out along it and up. They fall under gravity and stain the ground
 ## where they land; stains dry, and in time are gone. With blood off, the same hits throw up
 ## dust and fur, which leave nothing.
@@ -2401,6 +2412,23 @@ func _bleed(delta: float) -> void:
 					"velocity": Vector2.from_angle(randf() * TAU) * randf_range(0.5, 2.0),
 					"color": Palette.SMOKE if index % 3 else Palette.MUD_LIGHT, "stains": false,
 				})
+			continue
+		if event.get("kind", "") == "structure" or event.by == "structure_down":
+			# What the goal asks him to break bleeds nothing: a crate or a saw's bench throws
+			# splinters, a generator or a fuel drum sparks, a handful at a hit and a burst as it goes.
+			var steel: bool = event.get("structure", event.get("kind", "")) in ["generator", "fuel"]
+			for index in 16 if event.by == "structure_down" else 4:
+				_droplets.append({
+					"position": event.position, "height": maxf(event.height, 0.1), "rise": randf_range(0.6, 1.8),
+					"velocity": -event.direction * randf_range(0.3, 0.9) + Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6)),
+					"color": (Palette.SPARK if index % 2 else Palette.STEEL_LIGHT) if steel else (Palette.BARK_LIGHT if index % 2 else Palette.SMOKE),
+					"stains": false,
+				})
+			continue
+		# Only a hit bleeds: one that did damage, a bite, or a cat caught by a saw or the Great
+		# Tiger's claws, or going down. The rest is the fight going on (a call, a fire set, a boss
+		# arriving, a ledger opened, a roll starting), and throws nothing.
+		if not (event.has("damage") or event.by == "bite" or (event.get("kind", "") == "cat" and event.by in CAT_HURT)):
 			continue
 		var count := 6 if event.killed else 3
 		for index in count:

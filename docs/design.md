@@ -91,8 +91,9 @@ fire to put it out, so everyone, the cats' own old tales included, has always bl
 fires; and tonight they find a village of cats in the company's hard hats and vests. The siege is
 a run in the village itself: in their anger the Keepers set the roofs alight, he puts the fires
 out with water from the well, and then the Great Tiger of Cisewu comes, the forest's grandfather.
-Beaten, he lies down and listens. Granny Whiskers says sorry for her grandmother's tales; the
-Elder shows him a tin from the edge, and he knows the smell from every burned grove. Jogiboy
+Beaten, he lies down and listens. Granny Whiskers says sorry for her grandmother's tales, and
+he says sorry for the roofs: tonight it was the Keepers, with the smoke in them, forgetting
+what they're for. The Elder shows him a tin from the edge, and he knows the smell from every burned grove. Jogiboy
 knows it too: it's rat. There's peace after that, and the Great Tiger raises a shrine by the
 gate. Endless goes through it from then on, cleansing groves still sick from the smoke, with the
 Keepers on the cats' side. The village carved his statue by the gate long ago, and it came out
@@ -520,6 +521,17 @@ on: fire and oil, or crewmates who can be downed.
     torchbearers, whose fires burn cats and never rats; foremen calling peons in; the tuyul; in
     time a Baron of the Free Float, demoted to the groves ("I've been reclassified!"); and Green
     Promise Plantations' planters, in clean green shirts, come to put oil palm in the ash.
+  - **The Chairman of the Free Float** is the story's last fight, and the one who did the burning.
+    Forty seconds after a grove's cleansed, he comes out of the trees ("Who has been damming my
+    drains?"), every grove until he's beaten once: a rat in a collar and a red tie, a lit torch in
+    his teeth. He lays the rats' fire behind him as he runs and calls torchbearers in; every few
+    seconds he stops to count what he's made, ledger out, and hits land double. The run goes on
+    after him. Carried home in one of the company's own cages, he tells it all on the walk in, as
+    pleased with it as a rat can be: wet peat won't burn, so the rats dig; burned land is idle
+    land; the Agency stamps it, Green Promise plants it, and the Free Float is paid for the
+    digging and again for the land, with pipe the timber company brought up. The palm trees
+    Tompel walked past on the river road were where it all went. Nobody looks down that far, he
+    says; Tompel says they do, and opens the cage: the cats keep nobody in cages.
   - **At home:** a grove gives an offering for each minute lasted in it, and three more cleansed.
     The village counts the groves given back, and the Great Tiger has a word at the shrine each
     time on how the forest's edge is holding. The first time Green Promise's crew came, Jogiboy
@@ -729,24 +741,46 @@ raising the odds.
 
 Your left hand never leaves movement.
 
-| Key | Action |
-|---|---|
-| W A S D | Move |
-| Space | Dodge |
-| 1, 2, 3 | Pick from the oldest offer you're holding |
-| Tab (hold) | Read held offers in full, without stopping anything |
-| R | Reroll the offer, if you have rerolls |
-| X with 1, 2 or 3 | Banish that choice for the rest of the run |
-| Enter | Go again, once a run has ended |
-| Escape | Pause menu |
+| Key | Gamepad | Action |
+|---|---|---|
+| W A S D | Left stick | Move |
+| Space | South (A, ✕) | Dodge |
+| 1, 2, 3 | Left bumper, D-pad up, right bumper | Pick from the oldest offer you're holding |
+| Tab (hold) | View, Create or − (hold) | Read held offers in full, without stopping anything |
+| R | D-pad down | Reroll the offer, if you have rerolls |
+| X with 1, 2 or 3 | East (B, ○) with a pick | Banish that choice for the rest of the run |
+| G, T, I, B | North, west, left stick in, none | Change gear, change aim, gear and stats, blood on or off |
+| Enter | South | Choose, and go again once a run has ended |
+| Escape | Start, or east in a menu | Pause menu, and back |
 
 Held offers sit along the bottom of the screen as three short cards (the key, the rarity, a
 picture, the name and its first line), kept low so the horde coming from below stays in sight;
 holding Tab stands them up in full, with what each means. More held than the one showing are
-counted beside the keys. Everything can
-be rebound; controllers get the same layout on face buttons and bumpers. The mouse isn't
-used, so its pointer is put away, and shows for two seconds whenever the mouse is moved, to be
-found and taken elsewhere.
+counted beside the keys. The mouse isn't used, so its pointer is put away, and shows for two
+seconds whenever the mouse is moved, to be found and taken elsewhere.
+
+- **Everything a player does can be rebound**, at Settings, Keys and buttons: one key and one
+  gamepad button for each, chosen by pressing it. A key or button something else has swaps with
+  it, so nothing is left with none or given two. The menus keep their own whatever's bound: the
+  arrows, Enter and Escape, and on a gamepad the D-pad, the south button, the east one and Start,
+  so no binding can lock anybody out of the page that fixes it. On a gamepad, walking is always
+  the left stick. Keys are named as the keyboard in use prints them (the key QWERTY calls W is Z
+  on AZERTY), and the bindings are kept with the settings.
+- **Every prompt shows what's in the player's hands**, keys or buttons, switching the moment
+  the other is touched. A gamepad's buttons are drawn the way it prints them, by where they sit:
+  Xbox's ringed letters (which a Steam Deck, a ROG Ally, a Legion Go and most others copy),
+  PlayStation's shapes in their colors, or Nintendo's letters, the other way round. Which is
+  worked out from the gamepad's name; Settings, Button prompts, says it outright when a pad
+  calls itself something generic.
+- **The rest is the player's to set** under Controls: the stick's dead zone (5% to 50%, for a
+  worn stick that drifts); rumble, 0 to 10; and reading the cards and banishing, each held down
+  or pressed on and off, which is easier on a handheld's buttons. Rumble, like sound, comes from
+  what the simulation did, never a timer: a hit taken, being downed, a foot, a log, jaws or a
+  blast landing close by, a machine broken or an area freed; an ally feels it on their own pad.
+- **Handhelds are first-class.** The first launch on one (a Steam Deck says so; anything else is
+  a screen under nine inches across) starts in full screen. A 16:10 screen shows the same pixels
+  at the same size, with a little more of the world above and below. Typing a room's code on a
+  gamepad is a grid of letters on the join page, so no keyboard is ever needed.
 
 ## Playing together
 

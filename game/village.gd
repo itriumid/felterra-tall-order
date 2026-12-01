@@ -212,6 +212,10 @@ var papers_read: Array[String] = []
 var sayings: Array[String] = []
 const FIVE_WORDS := "papers:five_words"
 const SIGN_UP := "written:airstrip"
+## The Chairman of the Free Float beaten in a grove, kept as soon as the run ends; and, once he's
+## been brought home, his story told.
+const CHAIRMAN_CAUGHT := "free_float:caught"
+const CHAIRMAN := "free_float:chairman"
 const SIGN_LATER := "written:later"
 ## The spirits' gift: offerings brought home from the groves, the cub's rank at the shrine (none
 ## until the Great Tiger gives it), the element it fights with, and the elements it has woken.
@@ -531,7 +535,8 @@ func bring_home(arena: Arena) -> void:
 ## picked up, and how long a grove was cleansed for.
 static func earnings_of(arena: Arena) -> Dictionary:
 	return {"rescued": arena.rescued.duplicate(true), "salvage": arena.salvage, "grove": arena.grove, "time": arena.time,
-		"cleansed": arena.cleansed, "crew_came": arena.crew_came, "paper": arena.area.get("id", "") if arena.paper_found else ""}
+		"cleansed": arena.cleansed, "crew_came": arena.crew_came, "paper": arena.area.get("id", "") if arena.paper_found else "",
+		"chairman": arena.chairman_beaten}
 
 
 ## A run's earnings, brought home: the rescued move in, the salvage is stored, the weavers weave,
@@ -555,6 +560,9 @@ func take_earnings(earnings: Dictionary) -> void:
 		offerings += CLEANSED_OFFERINGS
 		groves_cleansed += 1
 		tell("shrine", "The Great Tiger", "\"%s\"" % (FRONT_LINES[mini(groves_cleansed, FRONT_LINES.size()) - 1] as String).replace("%d", str(groves_cleansed)))
+	# The Chairman beaten, by him or by a crew he was in: his story waits for the walk home.
+	if earnings.get("chairman", false) and not CHAIRMAN_CAUGHT in told:
+		told.append(CHAIRMAN_CAUGHT)
 	if earnings.get("crew_came", false) and not CREW_SMELLED in told:
 		tell("jogiboy", "Jogiboy", "He sniffs at you for a long time. \"I know that smell. That's where I used to live, with the palm trees.\" He doesn't say anything else for a while.", CREW_SMELLED)
 
@@ -879,6 +887,8 @@ func load_from(path := PATH) -> void:
 	known_scenes.append(FIVE_WORDS)
 	known_scenes.append(SIGN_UP)
 	known_scenes.append(SIGN_LATER)
+	known_scenes.append(CHAIRMAN_CAUGHT)
+	known_scenes.append(CHAIRMAN)
 	_names(file, "told", told, known_scenes)
 	_names(file, "sayings", sayings, Lore.SAYINGS.map(func(saying: Dictionary) -> String: return saying.title))
 	_names(file, "papers", papers, Areas.ids())

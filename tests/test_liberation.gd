@@ -260,3 +260,11 @@ func test_a_human_boss_only_scribbles() -> void:
 		cage.body.position = arena.cats[0].body.position
 	arena.step()
 	check(arena.calls.any(func(line: Dictionary) -> bool: return line.human and (line.text as String).is_empty()), "the Handler said words a cat could read")
+
+
+func test_a_hit_on_what_the_goal_breaks_says_what_it_struck() -> void:
+	var arena := _area("offices")
+	arena.events.clear()
+	arena.strike(arena.structures[0], 1.0, Vector2.RIGHT, 0.0, 0.0, "round")
+	var hit: Dictionary = arena.events.filter(func(event: Dictionary) -> bool: return event.get("kind", "") == "structure").front()
+	check(hit.get("structure", "") == "generator", "a hit on a generator said it struck '%s'" % hit.get("structure", ""))

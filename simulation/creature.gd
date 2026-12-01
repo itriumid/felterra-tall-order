@@ -10,7 +10,7 @@ extends RefCounted
 ## their shrouds, who can only hop, and go over when they're hit hard. A spirit leaves nothing
 ## lying when it falls: it goes out.
 
-enum State { RUNNING, CROUCHING, LUNGING, RECOVERING }
+enum State { RUNNING, CROUCHING, LUNGING, RECOVERING, COUNTING }
 
 ## Each kind: how fast it runs, how fast it gets back up to pace (meters a second each second),
 ## its bite and how often, its health, its size, its mass against a rat's one (a hit's push is
@@ -30,6 +30,15 @@ const KINDS := {
 	"rat_baron": {
 		"speed": 1.5, "grip": 8.0, "bite": 3.0, "bite_interval": 1.0, "health": 160.0,
 		"radius": 0.3, "tall": 0.34, "heft": 12.0, "worth": 40, "calls": 4, "call_interval": 5.0,
+	},
+	# The Chairman of the Free Float: the rats' nation's own boss, come to the first grove cleansed
+	# to see what's happened to his investment. Bigger than a Baron, in a collar and a tie, a torch
+	# in his teeth: he lays fire behind him as he runs, calls torchbearers in around him, and now and
+	# then stops to count what he's made, his ledger out, while hits land double.
+	"chairman": {
+		"speed": 1.8, "grip": 8.0, "bite": 3.5, "bite_interval": 1.0, "health": 360.0,
+		"radius": 0.3, "tall": 0.36, "heft": 14.0, "worth": 80, "torch": 0.6,
+		"calls": 2, "call_interval": 8.0, "calls_kind": "torchbearer", "counts_every": 7.0, "counts_for": 2.0,
 	},
 	# The Free Float's own, by rank. A torchbearer sets the dry ground alight behind it as it runs,
 	# and the fire burns cats, never rats. A foreman calls the peons in around it.
@@ -101,6 +110,8 @@ var errand := Vector2.INF
 var carrying := 0
 ## The experience in the fireflies a tuyul's swallowed: caught, it rises again with his own.
 var glow := 0
+## How long until the Chairman stops to count his money again.
+var count_in := 4.0
 ## How long until a torchbearer sets the ground alight again.
 var torch_in := 2.0
 ## A Keeper come to itself, its grove cleansed: it bites nobody, and makes for the trees.
@@ -176,7 +187,7 @@ func step(delta: float, prey: Cat, arena: Arena = null) -> void:
 	# A hop's rest is taken on the ground.
 	if not (hops() and body.airborne()):
 		state_for = maxf(state_for - delta, 0.0)
-	if _torches and arena != null and not calm:
+	if _torches and arena != null and not calm and state != State.COUNTING:
 		torch_in -= delta
 		if torch_in <= 0.0:
 			torch_in = stat("torch")
@@ -186,7 +197,7 @@ func step(delta: float, prey: Cat, arena: Arena = null) -> void:
 		if call_in <= 0.0:
 			call_in = stat("call_interval")
 			for index in int(stat("calls")):
-				arena.add_creature(body.position + Vector2.from_angle(TAU * index / stat("calls")) * (body.radius + 0.3))
+				arena.add_creature(body.position + Vector2.from_angle(TAU * index / stat("calls")) * (body.radius + 0.3), KINDS[kind].get("calls_kind", "rat"))
 			arena.events.append({"position": body.position, "height": 0.3, "direction": Vector2.ZERO, "killed": false, "by": "call", "giant": false, "kind": kind})
 	if tripped_for > 0.0:
 		# Down on its side: it slides to a stop and gets up when it can.
@@ -215,8 +226,22 @@ func step(delta: float, prey: Cat, arena: Arena = null) -> void:
 			body.slide(delta)
 			if state_for <= 0.0:
 				state = State.RUNNING
+		State.COUNTING:
+			# Sat up, ledger out, counting: still, and open to a hit.
+			body.slide(delta)
+			if state_for <= 0.0:
+				state = State.RUNNING
+				count_in = stat("counts_every")
 		State.RUNNING:
-			_run(delta, prey, arena)
+			if KINDS[kind].has("counts_every") and not body.airborne():
+				count_in -= delta
+				if count_in <= 0.0:
+					state = State.COUNTING
+					state_for = stat("counts_for")
+					if arena != null:
+						arena.events.append({"position": body.position, "height": 0.3, "direction": Vector2.ZERO, "killed": false, "by": "counting", "giant": false, "kind": kind})
+			if state == State.RUNNING:
+				_run(delta, prey, arena)
 	body.step(delta)
 
 
