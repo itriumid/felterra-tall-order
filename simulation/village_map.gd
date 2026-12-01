@@ -263,7 +263,10 @@ const CAST_WEARS := {
 }
 
 
-func _init(rescued: Array = [], restored: Array = [], seed_value := 39) -> void:
+## The company's hard hats, brought home in a crate from the sawpits: once they're here, whoever
+## the village rescued wears one, unless they've a hat of their own. It's what the Keepers see when
+## they come for the village, a village of cats dressed like the men with the saws.
+func _init(rescued: Array = [], restored: Array = [], seed_value := 39, hard_hats := false) -> void:
 	random.seed = seed_value
 	cat.weapons.clear()
 	cat.body.position = TITLE_SPOT
@@ -292,6 +295,8 @@ func _init(rescued: Array = [], restored: Array = [], seed_value := 39) -> void:
 		villager.weapons.clear()
 		villager.coat = each.get("coat", "orange")
 		villager.gear = (CAST_WEARS.get(each.get("name", ""), {}) as Dictionary).duplicate()
+		if hard_hats and not villager.gear.has("head"):
+			villager.gear.head = "hard_hat"
 		villager.body.position = _somewhere_in_the_village()
 		villagers.append(villager)
 		names.append(each.get("name", ""))

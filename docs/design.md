@@ -39,7 +39,10 @@ down is the tall order.
 the rats ("Rats are rats", Tompel says, the way a giant would say it of him), and blamed the
 Keepers for fires the Keepers were putting out. Every reveal is somebody being seen for the
 first time, and Tompel's part in it is his own: sent away three months to find what was wrong,
-he came home with nothing, because it was underfoot the whole time.
+he came home with nothing, because it was underfoot the whole time. In the siege, he's the one
+who puts it together, from what everyone saw: the warm ground, the pipe going south, the maps of
+idle land, and the palm trees he walked past. He had brought it home; he just didn't know what it
+was.
 
 The present day. Cats are a modern people, with their own technology at cat scale. Humans exist
 too, and to humans, cats are animals: pests, if anything. A human company has moved into the
@@ -59,10 +62,13 @@ is an official flying in to cut a ribbon on what's left.
 
 **What nobody sees until the siege:** Burnt Future cuts, but it never burned anything. The rats at
 the edge were never nesting: they dig the drains that dry the peat so it burns and keeps
-burning, for **the Free Float**, the rats' own nation. Burned land is idle land: the Agency gets
-it for its projects, and **Green Promise Plantations**, big and perfectly legal, plants oil palm
-in the ash. The clues are there all along (the warm ground at the edge, ash at the sawpits with
-no fire, Saffron's lines of rats going south at night, smoke to the south all year, a permit's
+burning, for **the Free Float**, the rats' own nation. Burned land is idle land: the Agency stamps
+it idle for its projects, and **Green Promise Plantations**, big and perfectly legal, pays for
+land "made ready for planting by partner" and plants oil palm in the ash. The Free Float is that
+partner, paid for the digging and again for the land, and Burnt Future's trucks bring up its
+drainage pipe. The clues are there all along (the warm ground at the edge, the company's crates
+and cage at a rat dig, ash at the sawpits with no fire, Saffron's lines of rats going south at
+night, smoke to the south all year, pipe on a delivery note and at Skipper's ford, a permit's
 land "made ready for planting by partner"), and the book of stories admits once an act what it
 missed. It's satire of deforestation, the peat fires and the way land gets cleared there, and
 every name in it is made up: no real ministry, agency, company or person is named, the system is
@@ -88,13 +94,15 @@ game is the point. If the cats ever have magic, it's the spirits' gift, never th
 **After Liberation, the spirits.** After a few quiet weeks, an old peat fire breaks out under
 the edge, and the forest's spirits, the Keepers, come for the village. The Keepers go to every
 fire to put it out, so everyone, the cats' own old tales included, has always blamed them for
-fires; and tonight they find a village of cats in the company's hard hats and vests. The siege is
+fires; and tonight they find a village of cats in the company's hard hats, a crate of which
+Patch brought home from the sawpits, worn by everyone rescued without a hat of their own. The siege is
 a run in the village itself: in their anger the Keepers set the roofs alight, he puts the fires
 out with water from the well, and then the Great Tiger of Cisewu comes, the forest's grandfather.
 Beaten, he lies down and listens. Granny Whiskers says sorry for her grandmother's tales, and
 he says sorry for the roofs: tonight it was the Keepers, with the smoke in them, forgetting
 what they're for. The Elder shows him a tin from the edge, and he knows the smell from every burned grove. Jogiboy
-knows it too: it's rat. There's peace after that, and the Great Tiger raises a shrine by the
+knows it too: it's rat. Tompel puts the rest together: the rats dry the peat so it burns, burned
+land is idle land, and then it's palm trees. There's peace after that, and the Great Tiger raises a shrine by the
 gate. Endless goes through it from then on, cleansing groves still sick from the smoke, with the
 Keepers on the cats' side. The village carved his statue by the gate long ago, and it came out
 silly (it stands there from the start, and the little wooden one from the company's glass case

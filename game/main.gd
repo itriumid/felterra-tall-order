@@ -907,7 +907,7 @@ func _enter_village(spot: Vector2) -> void:
 	if _online.hosting:
 		_online.run_over({})
 	_village_view.arena = null
-	village_map = VillageMap.new(village.at_home(), village.restored)
+	village_map = VillageMap.new(village.at_home(), village.restored, 39, "sawpits" in village.liberated)
 	village_map.cat.body.position = spot
 	village_map.cat.coat = village.coat
 	_village_view.dress(village)
