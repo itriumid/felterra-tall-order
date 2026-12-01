@@ -200,6 +200,8 @@ const LIST: Array[Dictionary] = [
 		"home": [
 			{"by": "Patch", "mood": "neutral", "text": "Give me a week and the Elder has a roof again."},
 			{"by": "elder", "mood": "happy", "text": "Good. I've a lot to write down."},
+			{"by": "Patch", "mood": "happy", "text": "And I brought back a crate of their hard hats. Fold your ears down and they fit."},
+			"By evening, half the village was wearing one.",
 			{"by": "jogiboy", "mood": "sad", "text": "I've seen giants before. I used to live with them."},
 			{"by": "jogiboy", "mood": "sad", "text": "Downriver, where the palm trees are. They kept me at a gate."},
 			{"by": "tompel", "mood": "surprised", "text": "The palm trees. I walked right past them."},
@@ -443,7 +445,7 @@ const LIST: Array[Dictionary] = [
 			{"by": "Uncle Anvil", "mood": "surprised", "text": "...Did I? Well. Keep it, then."},
 			{"by": "Cream", "mood": "happy", "text": "Liberation sale! Everything must go!"},
 			{"by": "Coffee", "mood": "determined", "text": "We said 'Freedom sale'."},
-			{"by": "Patch", "mood": "happy", "text": "Fits, doesn't it? They had boxes of these hard hats."},
+			{"by": "Patch", "mood": "happy", "text": "Good hats, these. Everyone's wearing one."},
 			{"by": "Saffron", "mood": "worried", "text": "The company's gone, and there are more rats than ever. Funny, that."},
 		],
 		"calls": [{"when": "boss", "at": Vector2(31.5, 11.4), "by": "The official, with the scissors", "human": true}],

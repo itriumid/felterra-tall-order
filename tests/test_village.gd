@@ -334,3 +334,11 @@ func test_everything_told_comes_back_from_the_file() -> void:
 	check(Village.CREW_SMELLED in loaded.told, "Jogiboy smelling the plantation was forgotten on loading")
 	DirAccess.remove_absolute(path)
 
+
+func test_the_hard_hats_from_the_sawpits_go_on_whoever_has_no_hat() -> void:
+	var rescued := _rescued(2) + [{"name": "Coffee", "coat": "black"}]
+	var before := VillageMap.new(rescued)
+	check(before.villagers.all(func(villager: Cat) -> bool: return villager.gear.get("head", "") != "hard_hat"), "hard hats were worn before the sawpits brought them home")
+	var after := VillageMap.new(rescued, [], 39, true)
+	check(after.villagers[0].gear.get("head", "") == "hard_hat" and after.villagers[1].gear.get("head", "") == "hard_hat", "the rescued didn't put the hard hats on")
+	check(after.villagers[2].gear.get("head", "") == "peci", "Coffee's peci was swapped for a hard hat")

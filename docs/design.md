@@ -88,7 +88,8 @@ game is the point. If the cats ever have magic, it's the spirits' gift, never th
 **After Liberation, the spirits.** After a few quiet weeks, an old peat fire breaks out under
 the edge, and the forest's spirits, the Keepers, come for the village. The Keepers go to every
 fire to put it out, so everyone, the cats' own old tales included, has always blamed them for
-fires; and tonight they find a village of cats in the company's hard hats and vests. The siege is
+fires; and tonight they find a village of cats in the company's hard hats, a crate of which
+Patch brought home from the sawpits, worn by everyone rescued without a hat of their own. The siege is
 a run in the village itself: in their anger the Keepers set the roofs alight, he puts the fires
 out with water from the well, and then the Great Tiger of Cisewu comes, the forest's grandfather.
 Beaten, he lies down and listens. Granny Whiskers says sorry for her grandmother's tales, and
