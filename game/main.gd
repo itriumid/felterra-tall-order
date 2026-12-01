@@ -2706,8 +2706,12 @@ func _let_go(action: String, player: int) -> void:
 ## The gamepad a player is holding, to shake: player 0's, the last one he used, if he's on one;
 ## an ally's, the one they joined on.
 func _device_of(player: int) -> int:
-	if player == 0:
+	# A guest's own cat keeps the number the host gave it: only that cat is theirs to feel, and
+	# the host's player 0 is someone else.
+	if player == (cat.player if cat != null else 0):
 		return InputActions.last_pad if InputActions.last_used == "gamepad" else -1
+	if _online.guesting:
+		return -1
 	for device: int in InputActions.claimed:
 		if InputActions.claimed[device] == player:
 			return device
