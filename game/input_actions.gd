@@ -139,7 +139,7 @@ static func take_from(saved_keys: Dictionary, saved_buttons: Dictionary, stick_d
 	reset()
 	for action: String in keys:
 		var key: Variant = saved_keys.get(action)
-		if key is int and key != KEY_NONE and not int(key) in FIXED_KEYS:
+		if key is int and key != KEY_NONE and not int(key) in FIXED_KEYS and not _chooses_in_menus(action, key):
 			keys[action] = key
 	for action: String in buttons:
 		var button: Variant = saved_buttons.get(action)
@@ -186,8 +186,12 @@ static func _free_key(bound: Dictionary) -> int:
 ## ends up with two and nothing that had one is left with none. Returns the action it swapped with,
 ## "" if none, or "fixed" if the key is the menus' own and can't be taken.
 static func bind_key(action: String, keycode: int) -> String:
-	if keycode in FIXED_KEYS or keycode == KEY_NONE or not keys.has(action):
+	if keycode in FIXED_KEYS or keycode == KEY_NONE or not keys.has(action) or _chooses_in_menus(action, keycode):
 		return "fixed"
+	# Nor through a swap: taking a walking key from Space would hand Space to walking.
+	for other: String in keys:
+		if other != action and keys[other] == keycode and _chooses_in_menus(other, keys[action]):
+			return "fixed"
 	var swapped := ""
 	for other: String in keys:
 		if other != action and keys[other] == keycode:
@@ -196,6 +200,12 @@ static func bind_key(action: String, keycode: int) -> String:
 	keys[action] = keycode
 	register()
 	return swapped
+
+
+## Whether a key would walk and choose in a menu at once: the menus move wherever walking is
+## bound, and Space also chooses, so one press would move the cursor and take the row it lands on.
+static func _chooses_in_menus(action: String, keycode: int) -> bool:
+	return action in WALKING and keycode in BINDINGS.menu_choose
 
 
 ## Binds an action to a gamepad button, swapping the same way. Start is the pause menu's, always,

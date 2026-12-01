@@ -174,3 +174,12 @@ func test_the_south_button_counts_as_taken() -> void:
 	InputActions.take_from({}, {"pick_1": JOY_BUTTON_A})
 	check(InputActions.buttons.dodge == JOY_BUTTON_A and InputActions.buttons.pick_1 != JOY_BUTTON_A, "dodge and the first card both kept the south button")
 	_fresh()
+
+
+func test_space_never_walks_since_it_also_chooses_in_menus() -> void:
+	_fresh()
+	check(InputActions.bind_key("move_up", KEY_SPACE) == "fixed", "walking up took Space, which also chooses in menus")
+	check(InputActions.bind_key("dodge", KEY_W) == "fixed" and InputActions.keys.move_up == KEY_W, "a swap handed Space to walking up")
+	InputActions.take_from({"move_left": KEY_SPACE}, {})
+	check(InputActions.keys.move_left == KEY_A, "a saved file put walking on Space")
+	_fresh()
