@@ -1659,6 +1659,11 @@ func _process(delta: float) -> void:
 		_leaving(delta)
 		_take_screenshot(delta)
 		return
+	# Another window has the keyboard: a scene going in or a freeing waits for him, where it was,
+	# not under the pause menu, whose ways out would leave a freeing unrecorded.
+	if _held_away() and (_briefing or _entering or _freeing):
+		_take_screenshot(delta)
+		return
 	if _briefing or _entering:
 		_briefed(delta)
 		_take_screenshot(delta)
@@ -2004,6 +2009,10 @@ func _fight_in_the_village(fighting: bool) -> void:
 	_shade.color = VILLAGE_SHADE
 	_nightfall = create_tween()
 	_nightfall.tween_property(_shade, "color", SIEGE_SHADE, NIGHTFALL)
+	# Come home to it while another window has the keyboard: the night waits for him too.
+	if _held_away():
+		_nightfall.pause()
+		_nightfall_held = true
 
 
 ## The cub at his heel, where it walks beside him: while he walks in, the world held still, it
@@ -2684,25 +2693,42 @@ func _read_controls() -> void:
 		_settings_changed()
 	if Input.is_action_just_pressed("pause") or _allies.any(func(ally: Dictionary) -> bool: return _has_buttons(ally) and Input.is_action_just_pressed(InputActions.of("pause", ally.cat.player))):
 		_open_page("pause")
-	elif _pause_for_away:
+	elif _held_away():
 		_pause_for_away = false
 		_open_page("pause")
 
 
-## Whether another window has the keyboard, and whether the run is still to stop for it. Online,
-## the others play on, so nothing stops; nor does a screenshot, which nobody is playing.
+## Whether another window has the keyboard, and whether the run is still to stop for it: a fight
+## under the pause menu, a scene where it is until he's back. Online, the others play on, so
+## nothing stops; nor does a screenshot, which nobody is playing.
 var _away := false
 var _pause_for_away := false
+## Whether the run is to stop for another window now: never online, even one begun while it was
+## away (a gamepad still plays to a window in the background), since the others play on.
+func _held_away() -> bool:
+	return _pause_for_away and not (_online != null and _online.active())
+
+
+## Whether the siege's nightfall was stopped with its scene, to go on when he's back.
+var _nightfall_held := false
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_away = true
 		_pause_for_away = settings.get_value("gameplay", "pause_away") and not (_online != null and _online.active()) and _screenshot_path.is_empty()
+		# The siege's night falls on its own clock: held with the scene, it's held too.
+		if _pause_for_away and (_briefing or _entering) and _nightfall != null and _nightfall.is_running():
+			_nightfall.pause()
+			_nightfall_held = true
 		_sound_on_or_off()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_away = false
 		_pause_for_away = false
+		if _nightfall_held:
+			_nightfall_held = false
+			if _nightfall != null and _nightfall.is_valid():
+				_nightfall.play()
 		_sound_on_or_off()
 
 
