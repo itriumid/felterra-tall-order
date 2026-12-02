@@ -48,3 +48,15 @@ func test_escape_skips_the_whole_scene() -> void:
 
 func test_a_scene_with_no_lines_is_done_at_once() -> void:
 	check(Cutscene.new().done(), "an empty scene had something left to tell")
+
+
+func test_a_faster_story_writes_and_moves_on_sooner() -> void:
+	var usual := Cutscene.new(LINES)
+	var fast := Cutscene.new(LINES, false, 1.6)
+	var slow := Cutscene.new(LINES, false, 0.6)
+	check(fast.length() < usual.length() and usual.length() < slow.length(), "the scenes last %.1f, %.1f and %.1f seconds" % [fast.length(), usual.length(), slow.length()])
+	_run(fast, 0.2)
+	_run(usual, 0.2)
+	check(fast.written().length() > usual.written().length(), "fast wrote '%s', the usual pace '%s'" % [fast.written(), usual.written()])
+	_run(fast, fast.length())
+	check(fast.done(), "left alone, the fast scene never finished")

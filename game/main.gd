@@ -175,12 +175,13 @@ const SETTING_ROWS: Array[Array] = [
 	["graphics", "vsync", "Vertical sync"], ["graphics", "fallen", "Fallen left lying"],
 	["graphics", "health", "Health shown"],
 	["audio", "master", "Volume"], ["audio", "music", "Music"], ["audio", "effects", "Effects"],
-	["audio", "interface", "Interface"],
+	["audio", "interface", "Interface"], ["audio", "mute_away", "In another window"],
 	["controls", "rebind", "Keys and buttons"], ["controls", "prompts", "Button prompts"],
 	["controls", "dead_zone", "Stick dead zone"], ["controls", "rumble", "Rumble"],
 	["controls", "read_cards", "Reading the cards"], ["controls", "banish", "Banishing"],
 	["gameplay", "aim", "Aim"], ["gameplay", "blood", "Blood"], ["gameplay", "story_waits", "Story lines"],
-	["gameplay", "damage_numbers", "Damage numbers"], ["gameplay", "run_log", "Run log"],
+	["gameplay", "story_speed", "Story speed"], ["gameplay", "damage_numbers", "Damage numbers"],
+	["gameplay", "pause_away", "Run in another window"], ["gameplay", "run_log", "Run log"],
 	["online", "updates", "Check for updates"], ["online", "discord", "Discord activity"],
 	["online", "privacy", "Privacy and terms"],
 	["progress", "show_log", "Show the run log's folder"],
@@ -651,7 +652,8 @@ func _ready() -> void:
 		village.catch_up()
 	settings.apply()
 	# A development run is silent unless asked: screenshots shouldn't blast whoever's nearby.
-	AudioServer.set_bus_mute(0, not _keeping_settings and not "--sound" in OS.get_cmdline_user_args())
+	_silent = not _keeping_settings and not "--sound" in OS.get_cmdline_user_args()
+	_sound_on_or_off()
 	_build_scene()
 	_overlay.cover = _overlay_cover
 	_doing_since = int(Time.get_unix_time_from_system())
@@ -999,7 +1001,7 @@ func _arrive(from_the_forest: bool) -> void:
 			village.tell(building, _building_name(building).capitalize(), Village.EXPLAINS[building])
 	if not telling:
 		_teach_packing_when_due()
-	_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
+	_cutscene = _new_cutscene(lines)
 	for building in _just_restored:
 		_village_view.restoring(building)
 	_just_restored.clear()
@@ -1172,7 +1174,7 @@ func _send_off() -> void:
 	var lines: Array = []
 	if village.next_run != "endless" and not scene in village.told:
 		lines = Areas.send_off_lines(village.next_run, village.can_write())
-	_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
+	_cutscene = _new_cutscene(lines)
 	var speakers := lines.filter(func(line: Variant) -> bool: return line is Dictionary).map(func(line: Dictionary) -> String: return line.by)
 	# Out through the gate, or back down the forest path: he comes home the way he went.
 	_went_west = village_map.leaving_west()
@@ -1888,7 +1890,7 @@ func _enter() -> void:
 	cat.facing = -from
 	_heel_the_cub()
 	if _cutscene == null:
-		_cutscene = Cutscene.new([], settings.get_value("gameplay", "story_waits"))
+		_cutscene = _new_cutscene([])
 	_entering_pace = Cat.SPEED
 	if not _cutscene.lines.is_empty():
 		_entering_pace = clampf(ENTRANCE / _cutscene.length(), SLOWEST_WALK, Cat.SPEED)
@@ -1931,7 +1933,7 @@ func _set_up_run(run_kind: String) -> void:
 				var lines: Array = [Areas.GROVE_LINES.get(grove.id, "")]
 				if not village.told.any(func(told: String) -> bool: return told.begins_with("grove:")):
 					lines.append({"by": "great_tiger", "mood": "determined", "text": "Block the rats' ditches. Let the water come back, and the Keepers will remember who they are."})
-				_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
+				_cutscene = _new_cutscene(lines)
 				_briefing = true
 				_music.place = "intro"
 			return
@@ -1964,7 +1966,7 @@ func _set_up_run(run_kind: String) -> void:
 	elif goal_kept:
 		lines = (area.get("again", []) as Array).duplicate()
 	if not lines.is_empty():
-		_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
+		_cutscene = _new_cutscene(lines)
 		_briefing = true
 		_music.place = "intro"
 
@@ -2114,7 +2116,7 @@ func _begin_freeing() -> void:
 	_written = first_time and village.can_write() and area.has("after_written")
 	_freed_lines = Areas.after_lines(_run_kind, _written) if first_time else []
 	# Its fall is watched first: the story waits for it.
-	_cutscene = Cutscene.new([], settings.get_value("gameplay", "story_waits"))
+	_cutscene = _new_cutscene([])
 	_falling_for = 0.0
 	_free_for = FREED_PAUSE + BOSS_FALLS
 	_music.place = "freed"
@@ -2126,7 +2128,7 @@ func _tell_the_freeing() -> void:
 	var area := Areas.named(_run_kind)
 	if not _run_kind in village.liberated and not area.get("in_the_village", false):
 		_ground.put_out()
-	_cutscene = Cutscene.new(_freed_lines, settings.get_value("gameplay", "story_waits"))
+	_cutscene = _new_cutscene(_freed_lines)
 
 
 func _freeing_step(delta: float) -> void:
@@ -2562,6 +2564,7 @@ func _exit_tree() -> void:
 ## Puts changed settings into effect, in the run too, and keeps them.
 func _settings_changed() -> void:
 	settings.apply()
+	_sound_on_or_off()
 	_set_up_presence()
 	if cat != null:
 		cat.aim_mode = settings.get_value("gameplay", "aim")
@@ -2617,6 +2620,9 @@ func _setting_lines() -> Array[Dictionary]:
 				"aim": line.value = {"nearest": "Nearest", "toughest": "Toughest first", "crowd": "Thickest crowd"}[value]
 				"blood": line.value = "On" if value else "Off: dust and fur instead"
 				"story_waits": line.value = "Wait for Enter" if value else "Move on by themselves"
+				"story_speed": line.value = {"slow": "Slow", "normal": "Normal", "fast": "Fast"}[value]
+				"mute_away": line.value = "Muted" if value else "Sound plays on"
+				"pause_away": line.value = "Pauses" if value else "Plays on"
 				"run_log": line.value = "On: kept on this computer" if value else "Off"
 				"discord": line.value = "On: friends see what you play" if value else "Off"
 				"prompts": line.value = {"auto": "From the gamepad", "xbox": "Xbox", "playstation": "PlayStation", "nintendo": "Nintendo"}[value]
@@ -2679,6 +2685,41 @@ func _read_controls() -> void:
 		_settings_changed()
 	if Input.is_action_just_pressed("pause") or _allies.any(func(ally: Dictionary) -> bool: return _has_buttons(ally) and Input.is_action_just_pressed(InputActions.of("pause", ally.cat.player))):
 		_open_page("pause")
+	elif _pause_for_away:
+		_pause_for_away = false
+		_open_page("pause")
+
+
+## Whether another window has the keyboard, and whether the run is still to stop for it. Online,
+## the others play on, so nothing stops; nor does a screenshot, which nobody is playing.
+var _away := false
+var _pause_for_away := false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_away = true
+		_pause_for_away = settings.get_value("gameplay", "pause_away") and not (_online != null and _online.active()) and _screenshot_path.is_empty()
+		_sound_on_or_off()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_away = false
+		_pause_for_away = false
+		_sound_on_or_off()
+
+
+## Whether this is a development run, kept silent unless it asked for sound.
+var _silent := false
+
+
+## The sound on, or off: in a silent development run, or while another window has the keyboard
+## and the settings say so.
+func _sound_on_or_off() -> void:
+	AudioServer.set_bus_mute(0, _silent or _away and settings.get_value("audio", "mute_away"))
+
+
+## A scene of story lines, at the pace the settings ask for.
+func _new_cutscene(lines: Array) -> Cutscene:
+	return Cutscene.new(lines, settings.get_value("gameplay", "story_waits"), settings.story_pace())
 
 
 ## Whether a player has reading or banishing on: held down, or, set to be pressed once and again,

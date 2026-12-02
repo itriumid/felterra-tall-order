@@ -112,6 +112,16 @@ const STEPS := [
 	["menu_right", "settings", {"settings.values.online.discord": true}],
 	["menu_up", "settings"], ["menu_up", "settings"], ["menu_right", "settings", {"settings.values.gameplay.run_log": true}],
 	["menu_left", "settings", {"settings.values.gameplay.run_log": false}],
+	# Pausing in another window, off and on again; the story's speed, up and back; and up past
+	# the controls to the sound in another window, on and off again.
+	["menu_up", "settings"], ["menu_left", "settings", {"settings.values.gameplay.pause_away": false}],
+	["menu_right", "settings", {"settings.values.gameplay.pause_away": true}],
+	["menu_up", "settings"], ["menu_up", "settings"], ["menu_right", "settings", {"settings.values.gameplay.story_speed": "fast"}],
+	["menu_left", "settings", {"settings.values.gameplay.story_speed": "normal"}],
+	["menu_up", "settings"], ["menu_up", "settings"], ["menu_up", "settings"], ["menu_up", "settings"], ["menu_up", "settings"],
+	["menu_up", "settings"], ["menu_up", "settings"], ["menu_up", "settings"], ["menu_up", "settings"], ["menu_up", "settings"],
+	["menu_right", "settings", {"settings.values.audio.mute_away": true}],
+	["menu_left", "settings", {"settings.values.audio.mute_away": false}],
 	# The keys and buttons, from the settings: Enter is the menus' own and can't be taken, so it
 	# waits on; walking up goes to K; then all put back as they came, and back to the settings.
 	["keyboard_in_hand", "settings"], ["to_rebind", "settings"], ["menu_choose", "controls", {"_control_choice": 0, "_control_column": 0}],

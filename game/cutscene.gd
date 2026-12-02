@@ -19,6 +19,8 @@ const HOLD := 2.4
 var lines: Array[Dictionary] = []
 ## Whether lines wait for Enter instead of moving on by themselves.
 var waits := false
+## How fast lines are written out and held, as a share of the usual pace: the Story speed setting.
+var pace := 1.0
 ## The line on now, and how long it's been showing.
 var line := 0
 var showing_for := 0.0
@@ -28,13 +30,14 @@ var voice_lasts := 0.0
 
 
 ## Lines are text, told over the scene, or {text, by, mood} for a line a cat says.
-func _init(texts: Array = [], lines_wait := false) -> void:
+func _init(texts: Array = [], lines_wait := false, story_pace := 1.0) -> void:
 	for each: Variant in texts:
 		if each is Dictionary:
 			lines.append({"text": each.text, "voice": each.get("voice", ""), "by": each.get("by", ""), "mood": each.get("mood", "neutral")})
 		else:
 			lines.append({"text": str(each), "voice": "", "by": "", "mood": "neutral"})
 	waits = lines_wait
+	pace = story_pace
 
 
 ## How the line on now is said, for the speaker's portrait: "neutral", "happy", and so on.
@@ -57,7 +60,7 @@ func written() -> String:
 	if done():
 		return ""
 	var text: String = lines[line].text
-	return text.left(mini(int(showing_for * LETTERS), text.length()))
+	return text.left(mini(int(showing_for * _letters()), text.length()))
 
 
 ## The line on now, whole: what its place on screen is sized to, so that doesn't grow as it's
@@ -68,7 +71,7 @@ func whole() -> String:
 
 ## Whether the line on now has been written out in full.
 func finished_writing() -> bool:
-	return done() or showing_for * LETTERS >= (lines[line].text as String).length()
+	return done() or showing_for * _letters() >= (lines[line].text as String).length()
 
 
 ## How long the whole scene takes if it's left to run: what something playing under it, like a
@@ -76,7 +79,7 @@ func finished_writing() -> bool:
 func length() -> float:
 	var total := 0.0
 	for each in lines:
-		total += (each.text as String).length() / LETTERS + HOLD
+		total += (each.text as String).length() / _letters() + _hold()
 	return total
 
 
@@ -91,12 +94,12 @@ func step(delta: float, hurry: bool, skip: bool) -> void:
 	showing_for += delta
 	if hurry:
 		if not finished_writing():
-			showing_for = (lines[line].text as String).length() / LETTERS
+			showing_for = (lines[line].text as String).length() / _letters()
 		else:
 			_next()
 		return
-	var held := maxf(HOLD, voice_lasts)
-	if not waits and showing_for >= (lines[line].text as String).length() / LETTERS + held:
+	var held := maxf(_hold(), voice_lasts)
+	if not waits and showing_for >= (lines[line].text as String).length() / _letters() + held:
 		_next()
 
 
@@ -104,3 +107,12 @@ func _next() -> void:
 	line += 1
 	showing_for = 0.0
 	voice_lasts = 0.0
+
+
+## Letters written a second, and how long a written line stays, at this scene's pace.
+func _letters() -> float:
+	return LETTERS * pace
+
+
+func _hold() -> float:
+	return HOLD / pace

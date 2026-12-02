@@ -349,7 +349,7 @@ on: fire and oil, or crewmates who can be downed.
 - **Cutscenes are always the player's to skip,** to follow WCAG AA: Escape skips the whole scene,
   Enter hurries a line along, and both keys are shown on screen while one plays. A setting makes
   story lines wait for Enter instead of moving on by themselves, so nobody reads against a
-  clock. A line can carry a voice recording, held until it's been heard; there are none yet.
+  clock, and another sets how fast they're written out and held (slow, normal or fast). A line can carry a voice recording, held until it's been heard; there are none yet.
 - **The cast speak for themselves.** In a cutscene, a line someone says is set along the bottom
   of the screen beside their portrait: a bigger, more detailed bust, in the mood of the line
   (neutral, happy, sad, surprised, determined or worried), the same pixels as everything else,
@@ -680,7 +680,10 @@ Level-ups arrive as **cards**. A card offers a choice of three; you hold it unti
 - **The pause menu**: carry on, settings, start again, leave the game. In a run, the cards held
   sit beside it, the two together in the middle of the screen. **Settings**: graphics
   (full screen, window size, vertical sync, how many of the fallen are left lying), audio (overall, music, effects and interface
-  volumes, each its own bus) and gameplay (aim mode, blood), kept for next time. It opens
+  volumes, each its own bus, and whether the sound stops while another window has the keyboard)
+  and gameplay (aim mode, blood, and whether a run pauses in another window), kept for next
+  time. A run alone pauses when another window takes the keyboard, unless that's turned off; an
+  online run never does, since the others play on. It opens
   on its own when a run ends, ready to start again. Its see-through panel is a checkerboard of
   palette pixels, not a blend.
 - **Card text is short.** If a card needs a paragraph, the upgrade is too complicated.
@@ -786,7 +789,8 @@ seconds whenever the mouse is moved, to be found and taken elsewhere.
   what the simulation did, never a timer: a hit taken, being downed, a foot, a log, jaws or a
   blast landing close by, a machine broken or an area freed; an ally feels it on their own pad.
 - **Handhelds are first-class.** The first launch on one (a Steam Deck says so; anything else is
-  a screen under nine inches across) starts in full screen. A 16:10 screen shows the same pixels
+  a screen under nine inches across) starts in full screen, with 100 of the fallen left lying
+  rather than 300, a frame to spare on a slower processor. A 16:10 screen shows the same pixels
   at the same size, with a little more of the world above and below. Typing a room's code on a
   gamepad is a grid of letters on the join page, so no keyboard is ever needed.
 

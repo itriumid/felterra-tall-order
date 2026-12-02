@@ -11,6 +11,11 @@ const WINDOW_SCALES: Array[int] = [1, 2, 3, 4]
 ## How many of the fallen are left lying before the oldest crumble away: fewer is lighter work
 ## for a slower machine.
 const FALLEN: Array[int] = [0, 100, 300, 600]
+## How many a handheld starts with: it has less to spare for them than a desktop.
+const HANDHELD_FALLEN := 100
+## How fast story lines are written out and held, as a share of the usual pace.
+const STORY_SPEEDS: Array[String] = ["slow", "normal", "fast"]
+const STORY_PACE := {"slow": 0.6, "normal": 1.0, "fast": 1.6}
 ## How his health shows: as a bar with its number beside it, the bar alone, or the number alone,
 ## for those who'd rather have less on screen.
 const HEALTH_SHOWN: Array[String] = ["both", "bar", "number"]
@@ -27,9 +32,11 @@ const DEAD_ZONE_MOST := 50
 ## Every setting, its section, and its default. Volumes are 0 to 10.
 const DEFAULTS := {
 	"graphics": {"full_screen": false, "window_scale": 2, "vsync": true, "fallen": 300, "health": "both"},
-	"audio": {"master": 8, "music": 7, "effects": 8, "interface": 6},
+	# Whether the sound stops while another window has the keyboard.
+	"audio": {"master": 8, "music": 7, "effects": 8, "interface": 6, "mute_away": false},
 	# The run log is off unless a playtester turns it on: see RunLog.
-	"gameplay": {"aim": "nearest", "blood": true, "story_waits": false, "damage_numbers": true, "run_log": false},
+	# Pausing when another window takes the keyboard: a run alone stops at the pause menu.
+	"gameplay": {"aim": "nearest", "blood": true, "story_waits": false, "story_speed": "normal", "damage_numbers": true, "pause_away": true, "run_log": false},
 	# How the controls feel, and how a gamepad's buttons are drawn. Rumble is 0 to 10; 0 is off.
 	"controls": {"prompts": "auto", "dead_zone": 20, "rumble": 6, "read_cards": "hold", "banish": "hold"},
 	# The player's own bindings, by action: the physical key, and the gamepad button (-1 for none).
@@ -73,6 +80,8 @@ func step(section: String, key: String, direction: int) -> void:
 		values[section][key] = HOLD_OR_TOGGLE[wrapi(HOLD_OR_TOGGLE.find(value) + direction, 0, HOLD_OR_TOGGLE.size())]
 	elif key == "dead_zone":
 		values[section][key] = clampi(int(value) + direction * DEAD_ZONE_STEP, DEAD_ZONE_LEAST, DEAD_ZONE_MOST)
+	elif key == "story_speed":
+		values[section][key] = STORY_SPEEDS[clampi(STORY_SPEEDS.find(value) + direction, 0, STORY_SPEEDS.size() - 1)]
 	elif key == "fallen":
 		values[section][key] = FALLEN[clampi(FALLEN.find(value) + direction, 0, FALLEN.size() - 1)]
 	else:
@@ -97,8 +106,12 @@ func save(path := PATH) -> bool:
 func load_from(path := PATH) -> void:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
-		# The first time on a handheld, full screen: a window on a seven-inch screen is no use.
-		values.graphics.full_screen = handheld()
+		# The first time on a handheld, full screen: a window on a seven-inch screen is no use. And
+		# fewer of the fallen left lying, for a frame to spare.
+		var on_handheld := handheld()
+		values.graphics.full_screen = on_handheld
+		if on_handheld:
+			values.graphics.fallen = HANDHELD_FALLEN
 		return
 	for section: String in DEFAULTS:
 		for key: String in DEFAULTS[section]:
@@ -110,6 +123,8 @@ func load_from(path := PATH) -> void:
 			values.graphics.fallen = DEFAULTS.graphics.fallen
 		if section == "graphics" and not values.graphics.health in HEALTH_SHOWN:
 			values.graphics.health = DEFAULTS.graphics.health
+		if section == "gameplay" and not values.gameplay.story_speed in STORY_SPEEDS:
+			values.gameplay.story_speed = DEFAULTS.gameplay.story_speed
 		if section == "controls":
 			if not values.controls.prompts in PROMPT_STYLES:
 				values.controls.prompts = DEFAULTS.controls.prompts
@@ -136,6 +151,11 @@ static func handheld() -> bool:
 	var screen := DisplayServer.screen_get_size()
 	var dpi := DisplayServer.screen_get_dpi()
 	return dpi > 0 and screen.x > 0 and float(screen.x) / dpi < 9.0
+
+
+## How fast story lines go, as a share of the usual pace.
+func story_pace() -> float:
+	return STORY_PACE[get_value("gameplay", "story_speed")]
 
 
 ## Puts the graphics, audio and controls settings into effect. The gameplay ones are read by the
