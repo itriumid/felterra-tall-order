@@ -347,7 +347,7 @@ func _draw_cutscene() -> void:
 		_narrate(intro)
 	var keys: Array[String] = [InputActions.prompt("pause"), "skip"]
 	if not intro.is_empty():
-		keys = [InputActions.prompt("menu_choose"), "next", InputActions.prompt("pause"), "skip"]
+		keys = [InputActions.prompt("menu_choose"), "next, hold: faster", InputActions.prompt("pause"), "skip"]
 	var width := InterfaceArt.key_line_width(keys)
 	InterfaceArt.key_line(self, Vector2(screen.x - width - 8, screen.y - 16), keys)
 
@@ -368,7 +368,7 @@ func _draw_village() -> void:
 			_narrate(intro)
 		var keys: Array[String] = [InputActions.prompt("pause"), "skip"]
 		if not intro.is_empty():
-			keys = [InputActions.prompt("menu_choose"), "next", InputActions.prompt("pause"), "skip"]
+			keys = [InputActions.prompt("menu_choose"), "next, hold: faster", InputActions.prompt("pause"), "skip"]
 		var width := InterfaceArt.key_line_width(keys)
 		InterfaceArt.key_line(self, Vector2(screen.x - width - 8, screen.y - 16), keys)
 		return

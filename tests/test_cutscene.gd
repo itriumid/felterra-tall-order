@@ -50,13 +50,22 @@ func test_a_scene_with_no_lines_is_done_at_once() -> void:
 	check(Cutscene.new().done(), "an empty scene had something left to tell")
 
 
-func test_a_faster_story_writes_and_moves_on_sooner() -> void:
+func _hasten(scene: Cutscene, seconds: float) -> void:
+	for step in ceili(seconds * 60.0):
+		scene.step(1.0 / 60.0, false, false, true)
+
+
+func test_holding_enter_runs_the_scene_fast() -> void:
 	var usual := Cutscene.new(LINES)
-	var fast := Cutscene.new(LINES, false, 1.6)
-	var slow := Cutscene.new(LINES, false, 0.6)
-	check(fast.length() < usual.length() and usual.length() < slow.length(), "the scenes last %.1f, %.1f and %.1f seconds" % [fast.length(), usual.length(), slow.length()])
-	_run(fast, 0.2)
-	_run(usual, 0.2)
-	check(fast.written().length() > usual.written().length(), "fast wrote '%s', the usual pace '%s'" % [fast.written(), usual.written()])
-	_run(fast, fast.length())
-	check(fast.done(), "left alone, the fast scene never finished")
+	var held := Cutscene.new(LINES)
+	_run(usual, 0.1)
+	_hasten(held, 0.1)
+	check(held.written().length() > usual.written().length(), "held, it wrote '%s'; left alone, '%s'" % [held.written(), usual.written()])
+	_hasten(held, usual.length() / Cutscene.HASTENED + 0.1)
+	check(held.done() and not held.skipped, "held for a quarter of its length, the scene never finished")
+
+
+func test_holding_enter_moves_on_past_lines_that_wait() -> void:
+	var scene := Cutscene.new(LINES, true)
+	_hasten(scene, scene.length() / Cutscene.HASTENED + 0.1)
+	check(scene.done(), "held down, a waiting scene stayed on line %d" % scene.line)

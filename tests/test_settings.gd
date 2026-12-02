@@ -105,28 +105,6 @@ func test_the_privacy_page_says_each_thing_in_full() -> void:
 		check(lines.size() <= Overlay.BOOK_LINES, "\"%s\" takes %d lines of %d" % [topic[0], lines.size(), Overlay.BOOK_LINES])
 
 
-func test_story_speed_steps_from_slow_to_fast_and_stops_there() -> void:
-	var settings := Settings.new()
-	check(settings.story_pace() == 1.0, "the story starts at %.1f of its pace" % settings.story_pace())
-	for step in 4:
-		settings.step("gameplay", "story_speed", 1)
-	check(settings.get_value("gameplay", "story_speed") == "fast", "past fast, the story went %s" % settings.get_value("gameplay", "story_speed"))
-	for step in 4:
-		settings.step("gameplay", "story_speed", -1)
-	check(settings.get_value("gameplay", "story_speed") == "slow", "past slow, the story went %s" % settings.get_value("gameplay", "story_speed"))
-	check(settings.story_pace() < 1.0, "slow is %.1f of the pace" % settings.story_pace())
-
-
-func test_a_story_speed_off_the_list_goes_back_to_its_default() -> void:
-	var file := ConfigFile.new()
-	file.set_value("gameplay", "story_speed", "ludicrous")
-	file.save(TEST_PATH)
-	var settings := Settings.new()
-	settings.load_from(TEST_PATH)
-	DirAccess.remove_absolute(TEST_PATH)
-	check(settings.get_value("gameplay", "story_speed") == Settings.DEFAULTS.gameplay.story_speed, "the story kept the speed 'ludicrous'")
-
-
 func test_another_window_pauses_the_run_and_leaves_the_sound_on_unless_asked() -> void:
 	var settings := Settings.new()
 	check(settings.get_value("gameplay", "pause_away") == true, "a run plays on in another window")

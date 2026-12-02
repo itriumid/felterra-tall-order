@@ -3,9 +3,9 @@ extends RefCounted
 ## A scripted scene: lines written out one after another, each held a moment, while something
 ## plays under them (he walks into the village, say). A line is told over the scene, or said by a
 ## cat in it, in a bubble over them. Whoever is watching is always in charge of
-## it: Enter finishes the line being written, or moves on to the next; Escape skips the whole
-## scene. Lines can move on by themselves, or wait for Enter, as the settings say, so nobody has to
-## read against a clock.
+## it: Enter finishes the line being written, or moves on to the next, and held down, runs the
+## scene fast; Escape skips the whole scene. Lines can move on by themselves, or wait for Enter, as
+## the settings say, so nobody has to read against a clock.
 ##
 ## A line can name a voice recording to play with it. There are none yet; when there are, a line
 ## with one is held until it's been heard, and moving on stops it.
@@ -13,14 +13,15 @@ extends RefCounted
 ## How fast a line is written out, in letters a second, and how long it stays once it is.
 const LETTERS := 30.0
 const HOLD := 2.4
+## How many times as fast the scene runs while Enter is held: writing, holding and moving on, even
+## past lines that would wait for it.
+const HASTENED := 4.0
 
 ## The lines, as {text, voice, by, mood}: voice is a recording's path, or ""; by is who says it, a
 ## cat in the scene, or "" for the story told over it; mood is how they say it, for their portrait.
 var lines: Array[Dictionary] = []
 ## Whether lines wait for Enter instead of moving on by themselves.
 var waits := false
-## How fast lines are written out and held, as a share of the usual pace: the Story speed setting.
-var pace := 1.0
 ## The line on now, and how long it's been showing.
 var line := 0
 var showing_for := 0.0
@@ -30,14 +31,13 @@ var voice_lasts := 0.0
 
 
 ## Lines are text, told over the scene, or {text, by, mood} for a line a cat says.
-func _init(texts: Array = [], lines_wait := false, story_pace := 1.0) -> void:
+func _init(texts: Array = [], lines_wait := false) -> void:
 	for each: Variant in texts:
 		if each is Dictionary:
 			lines.append({"text": each.text, "voice": each.get("voice", ""), "by": each.get("by", ""), "mood": each.get("mood", "neutral")})
 		else:
 			lines.append({"text": str(each), "voice": "", "by": "", "mood": "neutral"})
 	waits = lines_wait
-	pace = story_pace
 
 
 ## How the line on now is said, for the speaker's portrait: "neutral", "happy", and so on.
@@ -60,7 +60,7 @@ func written() -> String:
 	if done():
 		return ""
 	var text: String = lines[line].text
-	return text.left(mini(int(showing_for * _letters()), text.length()))
+	return text.left(mini(int(showing_for * LETTERS), text.length()))
 
 
 ## The line on now, whole: what its place on screen is sized to, so that doesn't grow as it's
@@ -71,7 +71,7 @@ func whole() -> String:
 
 ## Whether the line on now has been written out in full.
 func finished_writing() -> bool:
-	return done() or showing_for * _letters() >= (lines[line].text as String).length()
+	return done() or showing_for * LETTERS >= (lines[line].text as String).length()
 
 
 ## How long the whole scene takes if it's left to run: what something playing under it, like a
@@ -79,27 +79,28 @@ func finished_writing() -> bool:
 func length() -> float:
 	var total := 0.0
 	for each in lines:
-		total += (each.text as String).length() / _letters() + _hold()
+		total += (each.text as String).length() / LETTERS + HOLD
 	return total
 
 
 ## Moves the scene along: time passing, and what was pressed. Hurrying finishes the line being
-## written, or moves on from one that's done; skipping ends the scene.
-func step(delta: float, hurry: bool, skip: bool) -> void:
+## written, or moves on from one that's done; hastening, held down, runs it all faster; skipping
+## ends the scene.
+func step(delta: float, hurry: bool, skip: bool, hasten := false) -> void:
 	if done():
 		return
 	if skip:
 		skipped = true
 		return
-	showing_for += delta
+	showing_for += delta * (HASTENED if hasten else 1.0)
 	if hurry:
 		if not finished_writing():
-			showing_for = (lines[line].text as String).length() / _letters()
+			showing_for = (lines[line].text as String).length() / LETTERS
 		else:
 			_next()
 		return
-	var held := maxf(_hold(), voice_lasts)
-	if not waits and showing_for >= (lines[line].text as String).length() / _letters() + held:
+	var held := maxf(HOLD, voice_lasts)
+	if (not waits or hasten) and showing_for >= (lines[line].text as String).length() / LETTERS + held:
 		_next()
 
 
@@ -107,12 +108,3 @@ func _next() -> void:
 	line += 1
 	showing_for = 0.0
 	voice_lasts = 0.0
-
-
-## Letters written a second, and how long a written line stays, at this scene's pace.
-func _letters() -> float:
-	return LETTERS * pace
-
-
-func _hold() -> float:
-	return HOLD / pace

@@ -349,7 +349,8 @@ on: fire and oil, or crewmates who can be downed.
 - **Cutscenes are always the player's to skip,** to follow WCAG AA: Escape skips the whole scene,
   Enter hurries a line along, and both keys are shown on screen while one plays. A setting makes
   story lines wait for Enter instead of moving on by themselves, so nobody reads against a
-  clock, and another sets how fast they're written out and held (slow, normal or fast). A line can carry a voice recording, held until it's been heard; there are none yet.
+  clock. Held down, Enter runs the scene four times as fast, past lines that would wait too, so
+  a part already heard goes by quickly without a setting to change and change back. A line can carry a voice recording, held until it's been heard; there are none yet.
 - **The cast speak for themselves.** In a cutscene, a line someone says is set along the bottom
   of the screen beside their portrait: a bigger, more detailed bust, in the mood of the line
   (neutral, happy, sad, surprised, determined or worried), the same pixels as everything else,

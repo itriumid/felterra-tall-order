@@ -180,7 +180,7 @@ const SETTING_ROWS: Array[Array] = [
 	["controls", "dead_zone", "Stick dead zone"], ["controls", "rumble", "Rumble"],
 	["controls", "read_cards", "Reading the cards"], ["controls", "banish", "Banishing"],
 	["gameplay", "aim", "Aim"], ["gameplay", "blood", "Blood"], ["gameplay", "story_waits", "Story lines"],
-	["gameplay", "story_speed", "Story speed"], ["gameplay", "damage_numbers", "Damage numbers"],
+	["gameplay", "damage_numbers", "Damage numbers"],
 	["gameplay", "pause_away", "Run in another window"], ["gameplay", "run_log", "Run log"],
 	["online", "updates", "Check for updates"], ["online", "discord", "Discord activity"],
 	["online", "privacy", "Privacy and terms"],
@@ -1001,7 +1001,7 @@ func _arrive(from_the_forest: bool) -> void:
 			village.tell(building, _building_name(building).capitalize(), Village.EXPLAINS[building])
 	if not telling:
 		_teach_packing_when_due()
-	_cutscene = _new_cutscene(lines)
+	_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
 	for building in _just_restored:
 		_village_view.restoring(building)
 	_just_restored.clear()
@@ -1071,7 +1071,7 @@ func _lessons_due() -> Array[String]:
 ## he's simply there. With nothing (left) to tell, he walks in at his full pace. Then what's new.
 func _arriving(delta: float) -> void:
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	if village_map.jogi_held and (skip or _cutscene.done() or _cutscene.line >= INTRO.find(JOGIBOY_TROTS_UP)):
 		village_map.jogi_held = false
 	_overlay.intro = _cutscene.written()
@@ -1174,7 +1174,7 @@ func _send_off() -> void:
 	var lines: Array = []
 	if village.next_run != "endless" and not scene in village.told:
 		lines = Areas.send_off_lines(village.next_run, village.can_write())
-	_cutscene = _new_cutscene(lines)
+	_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
 	var speakers := lines.filter(func(line: Variant) -> bool: return line is Dictionary).map(func(line: Dictionary) -> String: return line.by)
 	# Out through the gate, or back down the forest path: he comes home the way he went.
 	_went_west = village_map.leaving_west()
@@ -1189,7 +1189,7 @@ func _send_off() -> void:
 ## the run starts.
 func _leaving(delta: float) -> void:
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	_overlay.intro = _cutscene.written()
 	_overlay.intro_whole = _cutscene.whole()
 	_overlay.speaker = _cutscene.speaker()
@@ -1890,7 +1890,7 @@ func _enter() -> void:
 	cat.facing = -from
 	_heel_the_cub()
 	if _cutscene == null:
-		_cutscene = _new_cutscene([])
+		_cutscene = Cutscene.new([], settings.get_value("gameplay", "story_waits"))
 	_entering_pace = Cat.SPEED
 	if not _cutscene.lines.is_empty():
 		_entering_pace = clampf(ENTRANCE / _cutscene.length(), SLOWEST_WALK, Cat.SPEED)
@@ -1933,7 +1933,7 @@ func _set_up_run(run_kind: String) -> void:
 				var lines: Array = [Areas.GROVE_LINES.get(grove.id, "")]
 				if not village.told.any(func(told: String) -> bool: return told.begins_with("grove:")):
 					lines.append({"by": "great_tiger", "mood": "determined", "text": "Block the rats' ditches. Let the water come back, and the Keepers will remember who they are."})
-				_cutscene = _new_cutscene(lines)
+				_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
 				_briefing = true
 				_music.place = "intro"
 			return
@@ -1966,7 +1966,7 @@ func _set_up_run(run_kind: String) -> void:
 	elif goal_kept:
 		lines = (area.get("again", []) as Array).duplicate()
 	if not lines.is_empty():
-		_cutscene = _new_cutscene(lines)
+		_cutscene = Cutscene.new(lines, settings.get_value("gameplay", "story_waits"))
 		_briefing = true
 		_music.place = "intro"
 
@@ -2064,7 +2064,7 @@ func _area_seed(run_kind: String) -> int:
 ## walking in. Enter hurries it; Escape skips it all, and he's there.
 func _briefed(delta: float) -> void:
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	_overlay.intro = _cutscene.written()
 	_overlay.intro_whole = _cutscene.whole()
 	_overlay.speaker = _cutscene.speaker()
@@ -2116,7 +2116,7 @@ func _begin_freeing() -> void:
 	_written = first_time and village.can_write() and area.has("after_written")
 	_freed_lines = Areas.after_lines(_run_kind, _written) if first_time else []
 	# Its fall is watched first: the story waits for it.
-	_cutscene = _new_cutscene([])
+	_cutscene = Cutscene.new([], settings.get_value("gameplay", "story_waits"))
 	_falling_for = 0.0
 	_free_for = FREED_PAUSE + BOSS_FALLS
 	_music.place = "freed"
@@ -2128,7 +2128,7 @@ func _tell_the_freeing() -> void:
 	var area := Areas.named(_run_kind)
 	if not _run_kind in village.liberated and not area.get("in_the_village", false):
 		_ground.put_out()
-	_cutscene = _new_cutscene(_freed_lines)
+	_cutscene = Cutscene.new(_freed_lines, settings.get_value("gameplay", "story_waits"))
 
 
 func _freeing_step(delta: float) -> void:
@@ -2145,7 +2145,7 @@ func _freeing_step(delta: float) -> void:
 	if _walk != Vector2.ZERO:
 		cat.steering = _walk
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	_overlay.intro = _cutscene.written()
 	_overlay.intro_whole = _cutscene.whole()
 	_overlay.speaker = _cutscene.speaker()
@@ -2620,7 +2620,6 @@ func _setting_lines() -> Array[Dictionary]:
 				"aim": line.value = {"nearest": "Nearest", "toughest": "Toughest first", "crowd": "Thickest crowd"}[value]
 				"blood": line.value = "On" if value else "Off: dust and fur instead"
 				"story_waits": line.value = "Wait for Enter" if value else "Move on by themselves"
-				"story_speed": line.value = {"slow": "Slow", "normal": "Normal", "fast": "Fast"}[value]
 				"mute_away": line.value = "Muted" if value else "Sound plays on"
 				"pause_away": line.value = "Pauses" if value else "Plays on"
 				"run_log": line.value = "On: kept on this computer" if value else "Off"
@@ -2715,11 +2714,6 @@ var _silent := false
 ## and the settings say so.
 func _sound_on_or_off() -> void:
 	AudioServer.set_bus_mute(0, _silent or _away and settings.get_value("audio", "mute_away"))
-
-
-## A scene of story lines, at the pace the settings ask for.
-func _new_cutscene(lines: Array) -> Cutscene:
-	return Cutscene.new(lines, settings.get_value("gameplay", "story_waits"), settings.story_pace())
 
 
 ## Whether a player has reading or banishing on: held down, or, set to be pressed once and again,

@@ -157,9 +157,9 @@ catalog and the code agree.
   one. Hear it through a scripted fight with
   `godot --headless --path . --script tools/music_demo.gd -- <output>.wav`.
 - **Every cutscene is the player's to skip**, through `game/cutscene.gd`: Escape skips it whole,
-  Enter hurries a line, the keys show on screen, and the Story lines setting makes lines wait for
-  Enter. That's what WCAG AA asks of moving and timed content; a scene that can't be skipped
-  doesn't ship.
+  Enter hurries a line (held, it runs the scene fast), the keys show on screen, and the Story
+  lines setting makes lines wait for Enter. That's what WCAG AA asks of moving and timed
+  content; a scene that can't be skipped doesn't ship.
 - **Development flags never read or write the player's settings or records files**, so trying
   things out can't change someone's settings or best run. A run with no flags opens on the
   title, as the game does; one with flags goes straight into the fight they set up.
