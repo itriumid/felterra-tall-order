@@ -1659,6 +1659,11 @@ func _process(delta: float) -> void:
 		_leaving(delta)
 		_take_screenshot(delta)
 		return
+	# Another window has the keyboard: a scene going in or a freeing waits for him, where it was,
+	# not under the pause menu, whose ways out would leave a freeing unrecorded.
+	if _pause_for_away and (_briefing or _entering or _freeing):
+		_take_screenshot(delta)
+		return
 	if _briefing or _entering:
 		_briefed(delta)
 		_take_screenshot(delta)
@@ -2689,8 +2694,9 @@ func _read_controls() -> void:
 		_open_page("pause")
 
 
-## Whether another window has the keyboard, and whether the run is still to stop for it. Online,
-## the others play on, so nothing stops; nor does a screenshot, which nobody is playing.
+## Whether another window has the keyboard, and whether the run is still to stop for it: a fight
+## under the pause menu, a scene where it is until he's back. Online, the others play on, so
+## nothing stops; nor does a screenshot, which nobody is playing.
 var _away := false
 var _pause_for_away := false
 

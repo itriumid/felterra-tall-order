@@ -17,7 +17,10 @@ const STEPS := [
 	# Out through the gate to the first area: seen off with a word, hurried and skipped; its story
 	# told as he walks in, skipped, and he's there; then a run.
 	["leave_village", "", {"_place": "leaving"}], ["menu_choose", "", {"_place": "leaving"}],
-	["pause", "", {"_place": "run", "_briefing": true}], ["pause", "", {"_briefing": false}], ["pick_1", ""],
+	["pause", "", {"_place": "run", "_briefing": true}],
+	# Another window takes the keyboard: the story waits, Escape or not, until he's back.
+	["away", "", {"_briefing": true}], ["pause", "", {"_briefing": true}], ["back", "", {"_briefing": true}],
+	["pause", "", {"_briefing": false}], ["pick_1", ""],
 	# Salvage thrown out around him, drawn as it flies and lands.
 	["drop_salvage", ""],
 	["pause", "pause"], ["menu_choose", ""],
@@ -35,7 +38,10 @@ const STEPS := [
 	# Home, the smithy stands again.
 	["leave_village", "", {"_place": "leaving"}], ["pause", "", {"_place": "run", "_briefing": false, "_entering": true}],
 	["pause", "", {"_entering": false}], ["pick_1", ""],
-	["free_area", "", {"_freeing": true}], ["pause", "summary", {"village.liberated": ["edge"]}],
+	["free_area", "", {"_freeing": true}],
+	# The freeing waits too, while another window has the keyboard: never a menu out of it unrecorded.
+	["away", "", {"_freeing": true}], ["pause", "", {"_freeing": true, "village.liberated": []}], ["back", "", {"_freeing": true}],
+	["pause", "summary", {"village.liberated": ["edge"]}],
 	# Home: the Elder's lesson and the smithy told on the way in, skipped. What's new waits where
 	# it's told: at the smithy, what it does and Uncle Anvil's word on the pack; and with Jogiboy, the
 	# salvage he dug up, handed over.
@@ -206,6 +212,10 @@ func _process(_delta: float) -> bool:
 			_main._input(_pad_a(true))
 		elif action == "join_pad_8":
 			_main._input(_pad_a(true, 8))
+		elif action == "away":
+			_main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		elif action == "back":
+			_main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 		elif action == "drop_salvage":
 			_main.arena.drop_salvage(_main.cat.body.position + Vector2(1.5, 0.0), 6)
 		elif action == "free_area":
