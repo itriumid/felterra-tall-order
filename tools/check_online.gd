@@ -10,7 +10,8 @@ extends SceneTree
 
 ## Each step: what to do, then what has to hold before the next, within a few seconds.
 const STEPS := [
-	"host", "join", "hello_heard", "go_out", "told_of_run", "guest_chooses", "guest_cat_in", "host_chooses",
+	"host", "join", "hello_heard", "go_out", "told_of_run", "host_walks_in", "guest_chooses",
+	"guest_cat_in", "host_chooses",
 	"world_arrives", "guest_first_hand", "guest_plays", "guest_steers", "guest_moved",
 	# The connection drops, and comes back: the same cat, as it was, holding the same hands, the
 	# horde and the fireflies as the host has them; and what's dealt after comes through.
@@ -117,11 +118,9 @@ func _do(step: String) -> void:
 		"join":
 			_guest._online.join(_where())
 		"go_out":
-			# Out to Endless as the board would send him, walked in already.
+			# Out to Endless as the board would send him, walking in with the keyboard still away.
 			_host._close_page()
 			_host._start_run("endless")
-			_host._entering = false
-			_host._overlay.cutscene = false
 		"guest_chooses":
 			# Nothing to choose: in at once, empty-pawed.
 			_guest._guest_chooses()
@@ -186,6 +185,9 @@ func _holds(step: String) -> bool:
 			return _host._online.guests.size() == 1 and not _host._online.guests.values()[0].info.is_empty()
 		"go_out":
 			return _host._place == "run" and _host._run_kind == "endless"
+		"host_walks_in":
+			# Online, the walk in isn't held for another window: he arrives, and the world goes on.
+			return not _host._entering and _host._page.is_empty()
 		"told_of_run":
 			return _guest._place == "run" and _host._online.waiting_on_guests()
 		"guest_cat_in":
