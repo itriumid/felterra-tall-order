@@ -105,6 +105,9 @@ func _process(delta: float) -> bool:
 func _do(step: String) -> void:
 	match step:
 		"host":
+			# Another window has the keyboard before he hosts, and stays with it into the run: a
+			# gamepad still plays to the game behind it. Online, nothing stops for it.
+			_host.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 			if _rooms.is_empty():
 				_host._online._host_by_address()
 			else:
@@ -123,7 +126,7 @@ func _do(step: String) -> void:
 			# Nothing to choose: in at once, empty-pawed.
 			_guest._guest_chooses()
 		"host_chooses":
-			pass
+			_host.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 		"guest_plays":
 			# Their first hand's first card, played as their key would.
 			_guest._online.send_press("pick", 0)
