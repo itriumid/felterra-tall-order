@@ -48,3 +48,24 @@ func test_escape_skips_the_whole_scene() -> void:
 
 func test_a_scene_with_no_lines_is_done_at_once() -> void:
 	check(Cutscene.new().done(), "an empty scene had something left to tell")
+
+
+func _hasten(scene: Cutscene, seconds: float) -> void:
+	for step in ceili(seconds * 60.0):
+		scene.step(1.0 / 60.0, false, false, true)
+
+
+func test_holding_enter_runs_the_scene_fast() -> void:
+	var usual := Cutscene.new(LINES)
+	var held := Cutscene.new(LINES)
+	_run(usual, 0.1)
+	_hasten(held, 0.1)
+	check(held.written().length() > usual.written().length(), "held, it wrote '%s'; left alone, '%s'" % [held.written(), usual.written()])
+	_hasten(held, usual.length() / Cutscene.HASTENED + 0.1)
+	check(held.done() and not held.skipped, "held for a quarter of its length, the scene never finished")
+
+
+func test_holding_enter_moves_on_past_lines_that_wait() -> void:
+	var scene := Cutscene.new(LINES, true)
+	_hasten(scene, scene.length() / Cutscene.HASTENED + 0.1)
+	check(scene.done(), "held down, a waiting scene stayed on line %d" % scene.line)

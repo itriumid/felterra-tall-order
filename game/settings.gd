@@ -11,6 +11,8 @@ const WINDOW_SCALES: Array[int] = [1, 2, 3, 4]
 ## How many of the fallen are left lying before the oldest crumble away: fewer is lighter work
 ## for a slower machine.
 const FALLEN: Array[int] = [0, 100, 300, 600]
+## How many a handheld starts with: it has less to spare for them than a desktop.
+const HANDHELD_FALLEN := 100
 ## How his health shows: as a bar with its number beside it, the bar alone, or the number alone,
 ## for those who'd rather have less on screen.
 const HEALTH_SHOWN: Array[String] = ["both", "bar", "number"]
@@ -27,9 +29,11 @@ const DEAD_ZONE_MOST := 50
 ## Every setting, its section, and its default. Volumes are 0 to 10.
 const DEFAULTS := {
 	"graphics": {"full_screen": false, "window_scale": 2, "vsync": true, "fallen": 300, "health": "both"},
-	"audio": {"master": 8, "music": 7, "effects": 8, "interface": 6},
+	# Whether the sound stops while another window has the keyboard.
+	"audio": {"master": 8, "music": 7, "effects": 8, "interface": 6, "mute_away": false},
 	# The run log is off unless a playtester turns it on: see RunLog.
-	"gameplay": {"aim": "nearest", "blood": true, "story_waits": false, "damage_numbers": true, "run_log": false},
+	# Pausing when another window takes the keyboard: a run alone stops at the pause menu.
+	"gameplay": {"aim": "nearest", "blood": true, "story_waits": false, "damage_numbers": true, "pause_away": true, "run_log": false},
 	# How the controls feel, and how a gamepad's buttons are drawn. Rumble is 0 to 10; 0 is off.
 	"controls": {"prompts": "auto", "dead_zone": 20, "rumble": 6, "read_cards": "hold", "banish": "hold"},
 	# The player's own bindings, by action: the physical key, and the gamepad button (-1 for none).
@@ -97,8 +101,12 @@ func save(path := PATH) -> bool:
 func load_from(path := PATH) -> void:
 	var file := ConfigFile.new()
 	if file.load(path) != OK:
-		# The first time on a handheld, full screen: a window on a seven-inch screen is no use.
-		values.graphics.full_screen = handheld()
+		# The first time on a handheld, full screen: a window on a seven-inch screen is no use. And
+		# fewer of the fallen left lying, for a frame to spare.
+		var on_handheld := handheld()
+		values.graphics.full_screen = on_handheld
+		if on_handheld:
+			values.graphics.fallen = HANDHELD_FALLEN
 		return
 	for section: String in DEFAULTS:
 		for key: String in DEFAULTS[section]:

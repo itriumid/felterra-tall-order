@@ -934,19 +934,27 @@ func _part_the_narrow() -> void:
 			here.append(index)
 	var at := _part_at
 	var radius := _part_radius
+	# Each cell's own, then the four after it: every pair, once. Gathered once for every parting,
+	# since who stands in which cell doesn't change between them.
+	var owns := PackedInt32Array()
+	var nears: Array[Array] = []
+	for key: int in cells:
+		var here: Array = cells[key]
+		var near: Array = here.duplicate()
+		for forward in FORWARD_KEYS:
+			var more: Variant = cells.get(key + forward)
+			if more != null:
+				near.append_array(more)
+		owns.append(here.size())
+		nears.append(near)
+	var neighborhoods := owns.size()
 	for parting in PARTINGS:
-		for key: int in cells:
-			var here: Array = cells[key]
-			# The cell's own, then the four after it, gathered once: every pair, once.
-			var near: Array = here.duplicate()
-			for forward in FORWARD_KEYS:
-				var more: Variant = cells.get(key + forward)
-				if more != null:
-					near.append_array(more)
-			var own := here.size()
+		for neighborhood in neighborhoods:
+			var near: Array = nears[neighborhood]
+			var own := owns[neighborhood]
 			var all := near.size()
 			for first in own:
-				var index: int = here[first]
+				var index: int = near[first]
 				var where := at[index]
 				var wide := radius[index]
 				for second in range(first + 1, all):

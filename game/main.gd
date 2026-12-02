@@ -175,12 +175,13 @@ const SETTING_ROWS: Array[Array] = [
 	["graphics", "vsync", "Vertical sync"], ["graphics", "fallen", "Fallen left lying"],
 	["graphics", "health", "Health shown"],
 	["audio", "master", "Volume"], ["audio", "music", "Music"], ["audio", "effects", "Effects"],
-	["audio", "interface", "Interface"],
+	["audio", "interface", "Interface"], ["audio", "mute_away", "In another window"],
 	["controls", "rebind", "Keys and buttons"], ["controls", "prompts", "Button prompts"],
 	["controls", "dead_zone", "Stick dead zone"], ["controls", "rumble", "Rumble"],
 	["controls", "read_cards", "Reading the cards"], ["controls", "banish", "Banishing"],
 	["gameplay", "aim", "Aim"], ["gameplay", "blood", "Blood"], ["gameplay", "story_waits", "Story lines"],
-	["gameplay", "damage_numbers", "Damage numbers"], ["gameplay", "run_log", "Run log"],
+	["gameplay", "damage_numbers", "Damage numbers"],
+	["gameplay", "pause_away", "Run in another window"], ["gameplay", "run_log", "Run log"],
 	["online", "updates", "Check for updates"], ["online", "discord", "Discord activity"],
 	["online", "privacy", "Privacy and terms"],
 	["progress", "show_log", "Show the run log's folder"],
@@ -651,7 +652,8 @@ func _ready() -> void:
 		village.catch_up()
 	settings.apply()
 	# A development run is silent unless asked: screenshots shouldn't blast whoever's nearby.
-	AudioServer.set_bus_mute(0, not _keeping_settings and not "--sound" in OS.get_cmdline_user_args())
+	_silent = not _keeping_settings and not "--sound" in OS.get_cmdline_user_args()
+	_sound_on_or_off()
 	_build_scene()
 	_overlay.cover = _overlay_cover
 	_doing_since = int(Time.get_unix_time_from_system())
@@ -1069,7 +1071,7 @@ func _lessons_due() -> Array[String]:
 ## he's simply there. With nothing (left) to tell, he walks in at his full pace. Then what's new.
 func _arriving(delta: float) -> void:
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	if village_map.jogi_held and (skip or _cutscene.done() or _cutscene.line >= INTRO.find(JOGIBOY_TROTS_UP)):
 		village_map.jogi_held = false
 	_overlay.intro = _cutscene.written()
@@ -1187,7 +1189,7 @@ func _send_off() -> void:
 ## the run starts.
 func _leaving(delta: float) -> void:
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	_overlay.intro = _cutscene.written()
 	_overlay.intro_whole = _cutscene.whole()
 	_overlay.speaker = _cutscene.speaker()
@@ -2062,7 +2064,7 @@ func _area_seed(run_kind: String) -> int:
 ## walking in. Enter hurries it; Escape skips it all, and he's there.
 func _briefed(delta: float) -> void:
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	_overlay.intro = _cutscene.written()
 	_overlay.intro_whole = _cutscene.whole()
 	_overlay.speaker = _cutscene.speaker()
@@ -2143,7 +2145,7 @@ func _freeing_step(delta: float) -> void:
 	if _walk != Vector2.ZERO:
 		cat.steering = _walk
 	var skip := Input.is_action_just_pressed("pause")
-	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip)
+	_cutscene.step(delta, Input.is_action_just_pressed("menu_choose"), skip, Input.is_action_pressed("menu_choose"))
 	_overlay.intro = _cutscene.written()
 	_overlay.intro_whole = _cutscene.whole()
 	_overlay.speaker = _cutscene.speaker()
@@ -2562,6 +2564,7 @@ func _exit_tree() -> void:
 ## Puts changed settings into effect, in the run too, and keeps them.
 func _settings_changed() -> void:
 	settings.apply()
+	_sound_on_or_off()
 	_set_up_presence()
 	if cat != null:
 		cat.aim_mode = settings.get_value("gameplay", "aim")
@@ -2617,6 +2620,8 @@ func _setting_lines() -> Array[Dictionary]:
 				"aim": line.value = {"nearest": "Nearest", "toughest": "Toughest first", "crowd": "Thickest crowd"}[value]
 				"blood": line.value = "On" if value else "Off: dust and fur instead"
 				"story_waits": line.value = "Wait for Enter" if value else "Move on by themselves"
+				"mute_away": line.value = "Muted" if value else "Sound plays on"
+				"pause_away": line.value = "Pauses" if value else "Plays on"
 				"run_log": line.value = "On: kept on this computer" if value else "Off"
 				"discord": line.value = "On: friends see what you play" if value else "Off"
 				"prompts": line.value = {"auto": "From the gamepad", "xbox": "Xbox", "playstation": "PlayStation", "nintendo": "Nintendo"}[value]
@@ -2679,6 +2684,36 @@ func _read_controls() -> void:
 		_settings_changed()
 	if Input.is_action_just_pressed("pause") or _allies.any(func(ally: Dictionary) -> bool: return _has_buttons(ally) and Input.is_action_just_pressed(InputActions.of("pause", ally.cat.player))):
 		_open_page("pause")
+	elif _pause_for_away:
+		_pause_for_away = false
+		_open_page("pause")
+
+
+## Whether another window has the keyboard, and whether the run is still to stop for it. Online,
+## the others play on, so nothing stops; nor does a screenshot, which nobody is playing.
+var _away := false
+var _pause_for_away := false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_away = true
+		_pause_for_away = settings.get_value("gameplay", "pause_away") and not (_online != null and _online.active()) and _screenshot_path.is_empty()
+		_sound_on_or_off()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_away = false
+		_pause_for_away = false
+		_sound_on_or_off()
+
+
+## Whether this is a development run, kept silent unless it asked for sound.
+var _silent := false
+
+
+## The sound on, or off: in a silent development run, or while another window has the keyboard
+## and the settings say so.
+func _sound_on_or_off() -> void:
+	AudioServer.set_bus_mute(0, _silent or _away and settings.get_value("audio", "mute_away"))
 
 
 ## Whether a player has reading or banishing on: held down, or, set to be pressed once and again,

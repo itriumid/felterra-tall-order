@@ -103,3 +103,23 @@ func test_the_privacy_page_says_each_thing_in_full() -> void:
 	for topic: Array in preload("res://game/main.gd").PRIVACY:
 		var lines := Overlay.wrapped(topic[1], 320 - 24)
 		check(lines.size() <= Overlay.BOOK_LINES, "\"%s\" takes %d lines of %d" % [topic[0], lines.size(), Overlay.BOOK_LINES])
+
+
+func test_another_window_pauses_the_run_and_leaves_the_sound_on_unless_asked() -> void:
+	var settings := Settings.new()
+	check(settings.get_value("gameplay", "pause_away") == true, "a run plays on in another window")
+	check(settings.get_value("audio", "mute_away") == false, "the sound stops in another window")
+
+
+func test_a_handheld_starts_with_fewer_of_the_fallen_lying() -> void:
+	var had := OS.get_environment("SteamDeck")
+	OS.set_environment("SteamDeck", "1")
+	var settings := Settings.new()
+	settings.load_from("user://no_such_settings.cfg")
+	if had.is_empty():
+		OS.unset_environment("SteamDeck")
+	else:
+		OS.set_environment("SteamDeck", had)
+	check(settings.get_value("graphics", "fallen") == Settings.HANDHELD_FALLEN, "a handheld started with %d of the fallen" % settings.get_value("graphics", "fallen"))
+	check(Settings.HANDHELD_FALLEN in Settings.FALLEN, "the handheld's count isn't one the settings page offers")
+	check(settings.get_value("graphics", "full_screen") == true, "a handheld started in a window")

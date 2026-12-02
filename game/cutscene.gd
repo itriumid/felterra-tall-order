@@ -3,9 +3,9 @@ extends RefCounted
 ## A scripted scene: lines written out one after another, each held a moment, while something
 ## plays under them (he walks into the village, say). A line is told over the scene, or said by a
 ## cat in it, in a bubble over them. Whoever is watching is always in charge of
-## it: Enter finishes the line being written, or moves on to the next; Escape skips the whole
-## scene. Lines can move on by themselves, or wait for Enter, as the settings say, so nobody has to
-## read against a clock.
+## it: Enter finishes the line being written, or moves on to the next, and held down, runs the
+## scene fast; Escape skips the whole scene. Lines can move on by themselves, or wait for Enter, as
+## the settings say, so nobody has to read against a clock.
 ##
 ## A line can name a voice recording to play with it. There are none yet; when there are, a line
 ## with one is held until it's been heard, and moving on stops it.
@@ -13,6 +13,9 @@ extends RefCounted
 ## How fast a line is written out, in letters a second, and how long it stays once it is.
 const LETTERS := 30.0
 const HOLD := 2.4
+## How many times as fast the scene runs while Enter is held: writing, holding and moving on, even
+## past lines that would wait for it.
+const HASTENED := 4.0
 
 ## The lines, as {text, voice, by, mood}: voice is a recording's path, or ""; by is who says it, a
 ## cat in the scene, or "" for the story told over it; mood is how they say it, for their portrait.
@@ -81,14 +84,15 @@ func length() -> float:
 
 
 ## Moves the scene along: time passing, and what was pressed. Hurrying finishes the line being
-## written, or moves on from one that's done; skipping ends the scene.
-func step(delta: float, hurry: bool, skip: bool) -> void:
+## written, or moves on from one that's done; hastening, held down, runs it all faster; skipping
+## ends the scene.
+func step(delta: float, hurry: bool, skip: bool, hasten := false) -> void:
 	if done():
 		return
 	if skip:
 		skipped = true
 		return
-	showing_for += delta
+	showing_for += delta * (HASTENED if hasten else 1.0)
 	if hurry:
 		if not finished_writing():
 			showing_for = (lines[line].text as String).length() / LETTERS
@@ -96,7 +100,7 @@ func step(delta: float, hurry: bool, skip: bool) -> void:
 			_next()
 		return
 	var held := maxf(HOLD, voice_lasts)
-	if not waits and showing_for >= (lines[line].text as String).length() / LETTERS + held:
+	if (not waits or hasten) and showing_for >= (lines[line].text as String).length() / LETTERS + held:
 		_next()
 
 

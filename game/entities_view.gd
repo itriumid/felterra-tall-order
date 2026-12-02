@@ -265,7 +265,11 @@ func _draw_all() -> void:
 	var standing: Array[Array] = []
 	for creature in arena.creatures:
 		if _seen.has_point(creature.body.position):
-			standing.append([creature.body.position.y, creature])
+			# Most of a horde is drawn off the rats' sheet: marked so, it skips asking what it is.
+			if _plain(creature.kind):
+				standing.append([creature.body.position.y, creature, true])
+			else:
+				standing.append([creature.body.position.y, creature])
 	# The fallen lying still are flat on the ground, under everything standing: drawn first, all
 	# together, not sorted in among the rest, so a field of them costs little. Only those still
 	# flying are sorted in.
@@ -333,10 +337,15 @@ func _draw_all() -> void:
 		_draw_lying(body)
 	_draw_props()
 	for entry in standing:
-		_draw_shadow(entry[1])
+		if entry.size() > 2:
+			_draw_body_shadow(entry[1].body)
+		else:
+			_draw_shadow(entry[1])
 	for entry in standing:
 		var thing: Variant = entry[1]
-		if thing is Dictionary and thing.has("more"):
+		if entry.size() > 2:
+			_draw_plain(thing)
+		elif thing is Dictionary and thing.has("more"):
 			_draw_more(thing.more)
 		elif thing is Cat:
 			_draw_cat(thing)
@@ -399,8 +408,8 @@ func _draw_all() -> void:
 			elif SpiritArt.HORDE.has(thing.kind):
 				_draw_spirit(thing)
 			else:
-				_draw_rat(thing.body, _frame(thing, RAT_STRIDE), thing.tripped())
-				_draw_rank(thing)
+				_draw_plain(thing)
+				continue
 			_draw_afflictions(thing, thing.body.height + thing.body.tall, thing.tripped(), 3)
 		elif thing is Body:
 			_draw_lying(thing)
@@ -761,7 +770,10 @@ func _draw_shadow(thing: Variant) -> void:
 			draw_rect(Rect2(World.to_screen(cage.body.position) + Vector2(-12, -1), Vector2(24, 3)), Palette.GROUND_SHADOW)
 		return
 	# Anything with a body casts a shadow from it: a cat, a creature, salvage, a structure.
-	var body: Body = thing if thing is Body else thing.body
+	_draw_body_shadow(thing if thing is Body else thing.body)
+
+
+func _draw_body_shadow(body: Body) -> void:
 	# A pixel ellipse on the ground, narrower the higher the body is.
 	var width := roundi(body.radius * 2.0 * World.PIXELS_PER_METER * clampf(1.0 - body.height, 0.5, 1.0))
 	var center := World.to_screen(body.position)
@@ -881,6 +893,29 @@ func _draw_guardian_shadow(guardian: Guardian) -> void:
 			for reach in [Guardian.SWIPE_REACH, Guardian.SWIPE_REACH * 0.6]:
 				draw_rect(Rect2(World.to_screen(guardian.body.position + Vector2.from_angle(angle) * reach), Vector2.ONE), Palette.HI_VIS)
 			angle += 0.07
+
+
+## Whether a kind of creature is drawn off the rats' sheet: everything but the Baron, the Chairman,
+## the dogs and the spirits. Asked once a kind, since the horde asks it for every one, every frame.
+var _plain_kinds := {}
+
+
+func _plain(kind: String) -> bool:
+	var plain: Variant = _plain_kinds.get(kind)
+	if plain == null:
+		plain = not kind in ["rat_baron", "chairman", "dog"] and not SpiritArt.HORDE.has(kind)
+		_plain_kinds[kind] = plain
+	return plain
+
+
+## One of the horde off the rats' sheet: the rat, its rank, and what's afflicting it.
+func _draw_plain(creature: Creature) -> void:
+	var tripped := creature.tripped()
+	_draw_rat(creature.body, _frame(creature, RAT_STRIDE), tripped)
+	_draw_rank(creature)
+	# Knocked down, it's dazed: stars over it, afflicted or not.
+	if tripped or not creature.afflictions.is_empty():
+		_draw_afflictions(creature, creature.body.height + creature.body.tall, tripped, 3)
 
 
 ## The rats' sheet, and the one flashed white for a hit, looked up once; and where each picture is
