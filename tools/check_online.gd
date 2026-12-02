@@ -125,6 +125,9 @@ func _do(step: String) -> void:
 			# Nothing to choose: in at once, empty-pawed.
 			_guest._guest_chooses()
 		"host_chooses":
+			pass
+		"world_arrives":
+			# The keyboard back, once the run has gone on without it.
 			_host.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 		"guest_plays":
 			# Their first hand's first card, played as their key would.
@@ -193,7 +196,8 @@ func _holds(step: String) -> bool:
 		"guest_cat_in":
 			return _host.arena.cats.size() == 2 and _guest._online.my_cat_id != 0
 		"host_chooses":
-			return not _host._choosing() and _host.arena.time > 0.5
+			# The run going on with his keyboard still away: online, nothing waits for it.
+			return not _host._choosing() and _host.arena.time > 0.5 and _host._away
 		"world_arrives":
 			var mine: Cat = _guest._online.receiver.objects.get(_guest._online.my_cat_id)
 			return mine != null and _guest.cat == mine and _guest.arena.cats.size() == 2 \
