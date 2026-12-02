@@ -2009,6 +2009,10 @@ func _fight_in_the_village(fighting: bool) -> void:
 	_shade.color = VILLAGE_SHADE
 	_nightfall = create_tween()
 	_nightfall.tween_property(_shade, "color", SIEGE_SHADE, NIGHTFALL)
+	# Come home to it while another window has the keyboard: the night waits for him too.
+	if _pause_for_away:
+		_nightfall.pause()
+		_nightfall_held = true
 
 
 ## The cub at his heel, where it walks beside him: while he walks in, the world held still, it
