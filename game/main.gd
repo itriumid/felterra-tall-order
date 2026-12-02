@@ -2699,16 +2699,26 @@ func _read_controls() -> void:
 ## nothing stops; nor does a screenshot, which nobody is playing.
 var _away := false
 var _pause_for_away := false
+## Whether the siege's nightfall was stopped with its scene, to go on when he's back.
+var _nightfall_held := false
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_away = true
 		_pause_for_away = settings.get_value("gameplay", "pause_away") and not (_online != null and _online.active()) and _screenshot_path.is_empty()
+		# The siege's night falls on its own clock: held with the scene, it's held too.
+		if _pause_for_away and (_briefing or _entering) and _nightfall != null and _nightfall.is_running():
+			_nightfall.pause()
+			_nightfall_held = true
 		_sound_on_or_off()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_away = false
 		_pause_for_away = false
+		if _nightfall_held:
+			_nightfall_held = false
+			if _nightfall != null and _nightfall.is_valid():
+				_nightfall.play()
 		_sound_on_or_off()
 
 
