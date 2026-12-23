@@ -108,7 +108,8 @@ tools/fetch_webrtc.sh
 godot --headless --path . --import
 godot --headless --path . --script tests/run_tests.gd
 
-# Export every platform into build/release, as a release does (needs Godot's export templates)
+# Export every system into build/release, as a release does (needs a Mac and Godot's export
+# templates); name systems after the folder to export only those
 GODOT=/path/to/godot tools/export.sh
 
 # How long a simulation step takes with a horde of each size
