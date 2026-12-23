@@ -40,7 +40,7 @@ stability.
    git push origin v0.0.1
    ```
 
-3. The **Release** workflow exports every platform with `tools/export.sh`, attaches the builds
+3. The **Release** workflow exports each system with `tools/export.sh`, attaches the builds
    and their checksums to a **draft** release, and checks every build is there. The builds are
    named without the version, so a link always means the latest:
    `https://github.com/itriumid/felterra-tall-order/releases/latest/download/FelterraTallOrder_macos_universal.zip`.

@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a `v*` tag exports the game for every platform and attaches the builds to a draft GitHub
+# Pushing a `v*` tag exports the game for each system and attaches the builds to a draft GitHub
 # Release for that tag. Nothing is published automatically: review the draft, edit the notes,
 # then publish it by hand. Releases are immutable once published, so check the draft first.
 #
@@ -69,13 +69,43 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Export and attach the builds
+    name: Export (${{ matrix.name }})
     needs: prepare
-    # macOS exports every platform, and signs the Mac build with its own codesign.
-    runs-on: macos-latest
+    # Godot exports for any system from Linux. Only the macOS build needs a Mac, for its codesign.
+    # Everything downloaded and run here can only read the repository.
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
+    strategy:
+      # One system failing says nothing about the others; let them all finish.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            system: windows
+            runner: ubuntu-latest
+            archive: linux.x86_64
+            binary: Godot_v4.7.2-stable_linux.x86_64
+            templates: ~/.local/share/godot/export_templates
+          - name: macOS
+            system: macos
+            runner: macos-latest
+            archive: macos.universal
+            binary: Godot.app/Contents/MacOS/Godot
+            templates: ~/Library/Application Support/Godot/export_templates
+          - name: Linux
+            system: linux
+            runner: ubuntu-latest
+            archive: linux.x86_64
+            binary: Godot_v4.7.2-stable_linux.x86_64
+            templates: ~/.local/share/godot/export_templates
+          - name: Linux ARM
+            system: linux_arm
+            runner: ubuntu-latest
+            archive: linux.x86_64
+            binary: Godot_v4.7.2-stable_linux.x86_64
+            templates: ~/.local/share/godot/export_templates
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,35 +114,57 @@ jobs:
       - name: Download Godot
         run: |
           curl --fail --location --silent --show-error --output godot.zip \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_${{ matrix.archive }}.zip"
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
-          echo "GODOT=$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+          echo "GODOT=$RUNNER_TEMP/godot/${{ matrix.binary }}" >> "$GITHUB_ENV"
       # Fetched fresh rather than from the export check's cache: a release is built from a clean
       # slate, so nothing a pull request's run left behind can end up in a shipped build.
       - name: Download the export templates
+        env:
+          TEMPLATES: ${{ matrix.templates }}
         run: |
           curl --fail --location --silent --show-error --output templates.tpz \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          folder="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION/-/.}"
+          folder="${TEMPLATES/#\~/$HOME}/${GODOT_VERSION/-/.}"
           mkdir -p "$folder"
           unzip -q templates.tpz -d "$RUNNER_TEMP/templates"
           mv "$RUNNER_TEMP/templates/templates/"* "$folder/"
-      - name: Export every platform
-        run: tools/export.sh build/release
-      - name: Keep the builds of a dry run
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Export the build
+        run: tools/export.sh build/release ${{ matrix.system }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: builds
+          name: build-${{ matrix.system }}
           path: build/release/
           if-no-files-found: error
+
+  # Once every system is exported, so the draft never holds only some of them.
+  attach:
+    name: Attach the builds
+    needs: [prepare, build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: build-*
+          path: exported
+      # Each system's build comes with its own checksum; the release has them all in one file.
+      - name: Gather the builds and their checksums
+        run: |
+          mkdir builds
+          mv exported/build-*/*.zip builds/
+          cat exported/build-*/FelterraTallOrder_checksums.txt > builds/FelterraTallOrder_checksums.txt
+          cd builds
+          sha256sum --check --strict FelterraTallOrder_checksums.txt
       - name: Attach the builds to the draft
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare.outputs.release-id }}
         run: |
-          for file in build/release/*; do
+          for file in builds/*; do
             name=$(basename "$file")
             # By release ID: looking the draft up by its tag isn't reliable.
             curl --fail-with-body --silent --show-error --retry 3 \
@@ -127,7 +179,7 @@ jobs:
   # succeeds. So the release itself is checked for every build.
   verify:
     name: Check the release has every build
-    needs: [prepare, build]
+    needs: [prepare, attach]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 5
