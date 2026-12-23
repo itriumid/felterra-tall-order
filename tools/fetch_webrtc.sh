@@ -39,7 +39,13 @@ fi
 # Only what we ship: Windows x86-64, macOS universal, Linux x86-64 and ARM, debug (the editor and
 # the tests) and release (the exports). Picked out after unzipping, with the shell's own globs: each
 # system's unzip reads wildcards its own way.
-unzip -q "$work/webrtc.zip" -d "$work/extracted"
+if command -v unzip > /dev/null; then
+  unzip -q "$work/webrtc.zip" -d "$work/extracted"
+else
+  # Git's Bash on Windows may have no unzip, but Windows' own tar opens zips.
+  mkdir "$work/extracted"
+  "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf "$work/webrtc.zip" -C "$work/extracted"
+fi
 from="$work/extracted/addons/webrtc_native"
 rm -rf "$addon"
 mkdir -p "$addon/lib"
